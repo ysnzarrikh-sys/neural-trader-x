@@ -256,7 +256,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
 <div id="app">
   <div style="min-height:100vh;display:grid;place-items:center;color:#8b9bb0;font-size:14px">كنشعل المحرك…</div>
 </div>
-<script>window.__NTX_TESTS__ = {"total":58,"passed":58,"failed":0,"when":"2026-12-27 18:52 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"changing today's Fear & Greed does not change the replay of past candles"},{"ok":true,"name":"the sentiment agent reads a point-in-time value, not today's"},{"ok":true,"name":"volume used for historical candles is the trailing volume, not today's 24h"},{"ok":true,"name":"a signal whose fees eat the move is rejected even when the score is high"},{"ok":true,"name":"a signal below the minimum strength is rejected"},{"ok":true,"name":"the acceptance threshold is at least 0.6"},{"ok":true,"name":"reallocation counts closed candles, not symbol-candle steps"},{"ok":true,"name":"the allocation shown is the real capital each agent holds"},{"ok":true,"name":"the arbitrage agent is evaluated on live prices and can produce a signal"},{"ok":true,"name":"a limit order fills only when price reaches it, and expires otherwise"},{"ok":true,"name":"an untouched limit order expires after its window"},{"ok":true,"name":"cancelling an order stops it from filling"},{"ok":true,"name":"the scanner marks symbols eligible or explains why not"},{"ok":true,"name":"only the arbitrage agent is live-only, and it is flagged"},{"ok":true,"name":"allocation never invents money that is not in the accounts"},{"ok":true,"name":"a legacy saved state without the new collections boots instead of crashing"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"}]};</script>
+<script>window.__NTX_TESTS__ = {"total":64,"passed":64,"failed":0,"when":"2026-12-27 20:46 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"changing today's Fear & Greed does not change the replay of past candles"},{"ok":true,"name":"the sentiment agent reads a point-in-time value, not today's"},{"ok":true,"name":"volume used for historical candles is the trailing volume, not today's 24h"},{"ok":true,"name":"a signal whose fees eat the move is rejected even when the score is high"},{"ok":true,"name":"a signal below the minimum strength is rejected"},{"ok":true,"name":"the acceptance threshold is at least 0.6"},{"ok":true,"name":"reallocation counts closed candles, not symbol-candle steps"},{"ok":true,"name":"the allocation shown is the real capital each agent holds"},{"ok":true,"name":"the arbitrage agent is evaluated on live prices and can produce a signal"},{"ok":true,"name":"a limit order fills only when price reaches it, and expires otherwise"},{"ok":true,"name":"an untouched limit order expires after its window"},{"ok":true,"name":"cancelling an order stops it from filling"},{"ok":true,"name":"the scanner marks symbols eligible or explains why not"},{"ok":true,"name":"only the arbitrage agent is live-only, and it is flagged"},{"ok":true,"name":"allocation never invents money that is not in the accounts"},{"ok":true,"name":"a legacy saved state without the new collections boots instead of crashing"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"},{"ok":true,"name":"no accepted signal is left without a recorded outcome"},{"ok":true,"name":"conflict tie-break notes are never counted as accepted signals"},{"ok":true,"name":"a strongly correlated second position is halved, not silently dropped"},{"ok":true,"name":"a third position riding the same correlation is refused with a reason"},{"ok":true,"name":"an expiring limit order writes its outcome onto the decision that created it"},{"ok":true,"name":"the order book keeps open orders when it is trimmed"}]};</script>
 <script>
 (() => {
   // src/market.js
@@ -1456,6 +1456,8 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
             sym,
             kind: "conflict",
             accepted: false,
+            marker: false,
+            id: `d-${now}-conflict-${sym}`,
             text: `\u062A\u0639\u0627\u0631\u0636 \u0641\u0640${sym}: ${longs.length} \u0634\u0631\u0627\u0621 \u0645\u0642\u0627\u0628\u0644 ${shorts.length} \u0628\u064A\u0639\u060C \u0648\u0627\u0644\u0641\u0631\u0642 ${gap.toFixed(2)} \u0635\u063A\u064A\u0631 \u2192 \u0631\u0641\u0636 \u0627\u0644\u062C\u0645\u064A\u0639.`
           });
         } else {
@@ -1465,8 +1467,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
             t: now,
             sym,
             kind: "conflict-resolved",
-            accepted: true,
-            text: `\u062A\u0639\u0627\u0631\u0636 \u0641\u0640${sym}: \u063A\u0644\u0628 \u062C\u0647\u0629 ${winnerSide === "long" ? "\u0627\u0644\u0634\u0631\u0627\u0621" : "\u0627\u0644\u0628\u064A\u0639"} \u0628\u0641\u0631\u0642 ${gap.toFixed(2)}.`
+            accepted: null,
+            marker: true,
+            id: `d-${now}-resolved-${sym}`,
+            text: `\u062A\u0639\u0627\u0631\u0636 \u0641\u0640${sym}: \u063A\u0644\u0628 \u062C\u0647\u0629 ${winnerSide === "long" ? "\u0627\u0644\u0634\u0631\u0627\u0621" : "\u0627\u0644\u0628\u064A\u0639"} \u0628\u0641\u0631\u0642 ${gap.toFixed(2)} \u2014 \u0645\u0644\u0627\u062D\u0638\u0629\u060C \u0645\u0627\u0634\u064A \u0635\u0641\u0642\u0629.`
           });
         }
       }
@@ -1482,7 +1486,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         side: sig.side,
         score: +s.score.toFixed(3),
         parts: s.parts,
-        threshold
+        threshold,
+        id: `d-${now}-${sig.agentId}-${sig.sym}-${decisions.length}`,
+        marker: false,
+        outcome: null
       };
       if (blocked.has(s)) {
         decisions.push({ ...base, accepted: false, text: "\u0645\u0631\u0641\u0648\u0636 \u0628\u0633\u0628\u0628 \u062A\u0639\u0627\u0631\u0636 \u0627\u0644\u0625\u0634\u0627\u0631\u0627\u062A." });
@@ -1513,7 +1520,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         decisions.push({ ...base, accepted: false, text: "\u062A\u062C\u0627\u0648\u0632 \u0633\u0642\u0641 \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u0627\u0644\u0645\u0633\u0645\u0648\u062D \u0641\u0647\u0627\u062F \u0627\u0644\u0634\u0645\u0639\u0629 (2)." });
         continue;
       }
-      accepted.push({ ...s, decision: base });
+      accepted.push({ ...s, decision: base, decisionId: base.id });
       decisions.push({
         ...base,
         accepted: true,
@@ -1539,7 +1546,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     maxDrawdownPct: 10,
     maxOpenTotal: 8,
     maxOpenPerAgent: 2,
-    maxPerSymbol: 1,
+    maxPerSymbol: 2,
     corrThreshold: 0.8,
     maxPositionPct: 50,
     feeBps: 10,
@@ -1625,6 +1632,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     prices,
     openPositions,
     corrWithOpen,
+    corrProfile,
     lastCandleTime,
     now,
     returnsBySymbol
@@ -1649,11 +1657,23 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const rr = stopDist2 > 0 ? Math.abs(signal.target - signal.entry) / stopDist2 : 0;
       push("\u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629/\u0627\u0644\u0639\u0627\u0626\u062F", rr >= 1, `R:R = ${rr.toFixed(2)}`);
     }
-    push("\u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637", corrWithOpen < r.corrThreshold, `\u0623\u0639\u0644\u0649 \u0627\u0631\u062A\u0628\u0627\u0637 \u0645\u0639 \u0645\u0631\u0643\u0632 \u0645\u0641\u062A\u0648\u062D = ${corrWithOpen.toFixed(2)}`);
+    const corrMax = corrProfile ? corrProfile.max : corrWithOpen;
+    const corrCount = corrProfile ? corrProfile.count : 0;
+    let sizeScale = 1;
+    if (corrMax >= 0.95) {
+      push("\u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637", false, `\u0627\u0631\u062A\u0628\u0627\u0637 \u0634\u0628\u0647 \u062A\u0627\u0645 \u0645\u0639 \u0645\u0631\u0643\u0632 \u0645\u0641\u062A\u0648\u062D (${corrMax.toFixed(2)}) \u2192 \u0631\u0641\u0636: \u0646\u0641\u0633 \u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629 \u0645\u0631\u062A\u064A\u0646`);
+    } else if (corrCount >= 2) {
+      push("\u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637", false, `${corrCount} \u0645\u0631\u0627\u0643\u0632 \u0645\u0641\u062A\u0648\u062D\u0629 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u062A\u062C\u0627\u0647 \u0648\u0645\u0631\u062A\u0628\u0637\u0629 (${corrMax.toFixed(2)}) \u2192 \u0631\u0641\u0636: \u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629 \u0645\u062A\u0631\u0627\u0643\u0645\u0629`);
+    } else if (corrMax >= r.corrThreshold) {
+      sizeScale = 0.5;
+      push("\u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637", true, `\u0645\u0631\u062A\u0628\u0637 \u0628\u0645\u0631\u0643\u0632 \u0645\u0641\u062A\u0648\u062D (${corrMax.toFixed(2)}) \u2192 \u0646\u0635\u0641 \u0627\u0644\u062D\u062C\u0645`);
+    } else {
+      push("\u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637", true, `\u0623\u0639\u0644\u0649 \u0627\u0631\u062A\u0628\u0627\u0637 \u0645\u0639 \u0645\u0631\u0643\u0632 \u0645\u0641\u062A\u0648\u062D = ${corrMax.toFixed(2)}`);
+    }
     const streak = agentState.memory?.streak || 0;
     push("\u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u062E\u0633\u0627\u0626\u0631", streak < 3, streak >= 3 ? `${streak} \u062E\u0633\u0627\u0626\u0631 \u0645\u062A\u062A\u0627\u0644\u064A\u0629 \u2192 \u0627\u0633\u062A\u0631\u0627\u062D\u0629` : "\u0633\u0644\u064A\u0645");
     const failed = checks.filter((c) => !c.pass);
-    if (failed.length) return { approved: false, sizeQuote: 0, checks, reason: failed.map((c) => c.detail).join(" \xB7 ") };
+    if (failed.length) return { approved: false, sizeQuote: 0, checks, reason: failed.map((c) => `${c.name}: ${c.detail}`).join(" \xB7 ") };
     const riskAmount = agentEquity2 * r.perTradePct / 100;
     const stopDist = Math.abs(signal.entry - signal.stop);
     let qty = stopDist > 0 ? riskAmount / stopDist : 0;
@@ -1671,8 +1691,38 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       checks.push({ name: "\u0627\u0644\u062D\u062C\u0645", pass: false, detail: `\u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0645\u062D\u0633\u0648\u0628 ${notional.toFixed(2)}$ \u0635\u063A\u064A\u0631 \u0628\u0632\u0627\u0641` });
       return { approved: false, sizeQuote: 0, checks, reason: "\u0627\u0644\u062D\u062C\u0645 \u0635\u063A\u064A\u0631 \u0628\u0632\u0627\u0641 \u0628\u0639\u062F \u062D\u062F\u0648\u062F \u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629" };
     }
-    checks.push({ name: "\u0627\u0644\u062D\u062C\u0645", pass: true, detail: `\u0645\u062E\u0627\u0637\u0631\u0629 ${riskAmount.toFixed(2)}$ \u2192 \u0645\u0631\u0643\u0632 ${notional.toFixed(2)}$` });
-    return { approved: true, sizeQuote: notional, riskAmount, checks, reason: "\u0643\u0644 \u0627\u0644\u062D\u062F\u0648\u062F \u0645\u062D\u062A\u0631\u0645\u0629" };
+    const scaled = notional * sizeScale;
+    if (!(scaled >= 1)) {
+      checks.push({ name: "\u0627\u0644\u062D\u062C\u0645", pass: false, detail: `\u0627\u0644\u062D\u062C\u0645 \u0628\u0639\u062F \u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637 ${scaled.toFixed(2)}$ \u0635\u063A\u064A\u0631 \u0628\u0632\u0627\u0641` });
+      return { approved: false, sizeQuote: 0, checks, reason: "\u0627\u0644\u062D\u062C\u0645 \u0635\u063A\u064A\u0631 \u0628\u0632\u0627\u0641 \u0628\u0639\u062F \u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637" };
+    }
+    checks.push({ name: "\u0627\u0644\u062D\u062C\u0645", pass: true, detail: `\u0645\u062E\u0627\u0637\u0631\u0629 ${riskAmount.toFixed(2)}$ \u2192 \u0645\u0631\u0643\u0632 ${scaled.toFixed(2)}$${sizeScale < 1 ? " (\u0646\u0635\u0641 \u0627\u0644\u062D\u062C\u0645 \u0628\u0633\u0628\u0628 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637)" : ""}` });
+    return { approved: true, sizeQuote: scaled, sizeScale, riskAmount, checks, reason: "\u0643\u0644 \u0627\u0644\u062D\u062F\u0648\u062F \u0645\u062D\u062A\u0631\u0645\u0629" };
+  }
+  function correlationProfile(signal, openPositions, returnsBySymbol) {
+    const mine = returnsBySymbol?.[signal.sym];
+    if (!mine?.length) return { max: 0, count: 0 };
+    let max = 0, count = 0;
+    for (const p of openPositions) {
+      if (p.sym === signal.sym) continue;
+      const other = returnsBySymbol?.[p.sym];
+      if (!other?.length) continue;
+      const n = Math.min(mine.length, other.length, 96);
+      const a = mine.slice(-n), b = other.slice(-n);
+      let num = 0, da = 0, db = 0;
+      const ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n;
+      for (let i = 0; i < n; i++) {
+        num += (a[i] - ma) * (b[i] - mb);
+        da += (a[i] - ma) ** 2;
+        db += (b[i] - mb) ** 2;
+      }
+      const corr = da && db ? num / Math.sqrt(da * db) : 0;
+      const sameWay = p.side === signal.side ? 1 : -1;
+      const signed = corr * sameWay;
+      if (signed > 0.5) count += 1;
+      if (signed > max) max = signed;
+    }
+    return { max: Math.max(0, max), count };
   }
   function correlationWithOpen(signal, openPositions, returnsBySymbol) {
     const mine = returnsBySymbol?.[signal.sym];
@@ -2560,7 +2610,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         if (d.accepted) this.bumpAgentStat(d.agentId, "accepted");
         else this.bumpAgentStat(d.agentId, "rejected", d.text);
       }
-      for (const acc of accepted) this.tryOpen(acc, now, "replay", regime);
+      for (const acc of accepted) {
+        const res = this.tryOpen(acc, now, "replay", regime) || { status: "rejected", text: "\u0628\u0644\u0627 \u0646\u062A\u064A\u062C\u0629" };
+        this.markDecision(acc.decisionId, res.status, res.text);
+      }
       this.afterStep(now, true);
     }
     updatePositionsForCandle(sym, candle, idx, now) {
@@ -2610,6 +2663,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const open = this.openPositions();
       const returns = this.returnsMap();
       const corr = correlationWithOpen(signal, open, returns);
+      const corrProf = correlationProfile(signal, open, returns);
       const res = checkEntry({
         settings: this.state.settings,
         risk: this.state.risk,
@@ -2619,18 +2673,20 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         prices: this.prices,
         openPositions: open,
         corrWithOpen: corr,
+        corrProfile: corrProf,
         lastCandleTime: this.lastCandleTime(),
         now,
         returnsBySymbol: returns
       });
       if (!res.approved) {
         this.pushRiskLog({ t: now, sym: signal.sym, agentId, approved: false, reason: res.reason, checks: res.checks, score: candidate.score });
-        return;
+        return { status: "rejected", text: res.reason };
       }
       const sig = applyParams(signal, as.params);
       if (LIMIT_AGENTS.has(agentId) && sig.kind !== "spread") {
         const placed = this.placeLimitOrder({ agentId, signal: sig, sizeQuote: res.sizeQuote, now, mode, regime });
         if (placed.ok) {
+          placed.order.decisionId = candidate.decisionId || null;
           this.pushRiskLog({
             t: now,
             sym: sig.sym,
@@ -2641,7 +2697,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
             size: res.sizeQuote,
             score: candidate.score
           });
-          return;
+          return { status: "order", text: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u0639\u0646\u062F ${sig.entry.toFixed(4)} \u0635\u0627\u0644\u062D ${ORDER_TTL_CANDLES} \u0634\u0645\u0648\u0639` };
         }
       }
       const r = openPosition({
@@ -2660,11 +2716,25 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         sym: signal.sym,
         agentId,
         approved: !!r.ok,
-        reason: r.ok ? `\u0641\u062A\u062D ${signal.side === "long" ? "\u0634\u0631\u0627\u0621" : "\u0628\u064A\u0639"} \u0628\u0640${res.sizeQuote.toFixed(2)}$ (\u0627\u0646\u0632\u0644\u0627\u0642 ${r.slipBps} \u0646\u0642\u0637\u0629 \u0623\u0633\u0627\u0633)` : r.error,
+        reason: r.ok ? `\u0641\u062A\u062D ${signal.side === "long" ? "\u0634\u0631\u0627\u0621" : "\u0628\u064A\u0639"} \u0628\u0640${res.sizeQuote.toFixed(2)}$ (\u0627\u0646\u0632\u0644\u0627\u0642 ${r.slipBps} \u0646\u0642\u0637\u0629 \u0623\u0633\u0627\u0633)${res.sizeScale && res.sizeScale < 1 ? " \u2014 \u0646\u0635\u0641 \u0627\u0644\u062D\u062C\u0645 \u0628\u0633\u0628\u0628 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637" : ""}` : r.error,
         checks: res.checks,
         size: res.sizeQuote,
         score: candidate.score
       });
+      if (!r.ok) return { status: "rejected", text: r.error || "\u0627\u0644\u062A\u0646\u0641\u064A\u0630 \u0631\u0641\u0636 \u0627\u0644\u0623\u0645\u0631" };
+      return {
+        status: "opened",
+        text: `\u0641\u062A\u062D ${signal.side === "long" ? "\u0634\u0631\u0627\u0621" : "\u0628\u064A\u0639"} \u0628\u0640${res.sizeQuote.toFixed(2)}$${res.sizeScale && res.sizeScale < 1 ? " (\u0646\u0635\u0641 \u0627\u0644\u062D\u062C\u0645 \u0628\u0633\u0628\u0628 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637)" : ""}`
+      };
+    }
+    // Attach the real outcome to the decision that produced it, so an "accepted"
+    // line can never sit there without saying what happened next.
+    markDecision(decisionId, status, text) {
+      if (!decisionId) return;
+      const d = (this.state.decisions || []).find((x) => x.id === decisionId);
+      if (!d) return;
+      d.outcome = status;
+      d.outcomeText = text;
     }
     placeLimitOrder({ agentId, signal, sizeQuote, now, mode, regime }) {
       const open = (this.state.orders || []).filter((o) => o.status === "open");
@@ -2696,7 +2766,12 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         regime
       };
       this.state.orders.push(order);
-      if (this.state.orders.length > 80) this.state.orders = this.state.orders.slice(-80);
+      if (this.state.orders.length > 200) {
+        const openOnes = this.state.orders.filter((o) => o.status === "open");
+        const recent = this.state.orders.slice(-200);
+        const seen = /* @__PURE__ */ new Set();
+        this.state.orders = [...openOnes, ...recent].filter((o) => seen.has(o.id) ? false : (seen.add(o.id), true));
+      }
       this.bumpAgentStat(agentId, "orders");
       return { ok: true, order, offsetPct: Math.abs(price - signal.entry) / signal.entry * 100 };
     }
@@ -2705,7 +2780,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         if (o.status !== "open" || o.sym !== sym) continue;
         if (now > o.expiresAt) {
           o.status = "expired";
-          this.pushRiskLog({ t: now, sym, agentId: o.agentId, approved: false, reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0648 \u0639\u0646\u062F ${o.price.toFixed(4)} \u0628\u0644\u0627 \u062A\u0646\u0641\u064A\u0630.` });
+          const text = `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u0639\u0646\u062F ${o.price.toFixed(4)} \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0648 \u0628\u0644\u0627 \u062A\u0646\u0641\u064A\u0630 (\u0627\u0644\u0633\u0639\u0631 \u0645\u0627 \u0648\u0635\u0644\u0648\u0634).`;
+          this.pushRiskLog({ t: now, sym, agentId: o.agentId, approved: false, reason: text });
+          this.markDecision(o.decisionId, "expired", text);
+          this.pushDecisions([{ t: now, sym, agentId: o.agentId, side: o.side, kind: "order-expired", accepted: false, marker: true, id: `d-${now}-exp-${o.id}`, text }]);
           continue;
         }
         const touched = o.side === "long" ? candle.l <= o.price : candle.h >= o.price;
@@ -2720,6 +2798,9 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         if (px == null) continue;
         if (now > o.expiresAt) {
           o.status = "expired";
+          const text = `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u0639\u0646\u062F ${o.price.toFixed(4)} \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0648 \u0628\u0644\u0627 \u062A\u0646\u0641\u064A\u0630 (\u0627\u0644\u0633\u0639\u0631 \u0645\u0627 \u0648\u0635\u0644\u0648\u0634).`;
+          this.markDecision(o.decisionId, "expired", text);
+          this.pushDecisions([{ t: now, sym: o.sym, agentId: o.agentId, side: o.side, kind: "order-expired", accepted: false, marker: true, id: `d-${now}-exp-${o.id}`, text }]);
           continue;
         }
         const touched = o.side === "long" ? px <= o.price : px >= o.price;
@@ -2752,12 +2833,14 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         prices: this.prices,
         openPositions: this.openPositions(),
         corrWithOpen: correlationWithOpen(signal, this.openPositions(), this.returnsMap()),
+        corrProfile: correlationProfile(signal, this.openPositions(), this.returnsMap()),
         lastCandleTime: this.lastCandleTime(),
         now,
         returnsBySymbol: this.returnsMap()
       });
       if (!res.approved) {
         o.status = "canceled";
+        this.markDecision(o.decisionId, "rejected", `\u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0645\u062D\u062F\u0648\u062F \u062A\u0644\u063A\u0649 \u0648\u0642\u062A \u0627\u0644\u062A\u0646\u0641\u064A\u0630: ${res.reason}`);
         this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: false, reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u062A\u0644\u063A\u0649 \u0648\u0642\u062A \u0627\u0644\u062A\u0646\u0641\u064A\u0630: ${res.reason}` });
         return;
       }
@@ -2776,6 +2859,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         o.status = "filled";
         o.filledAt = now;
         o.fillPrice = r.fillPrice;
+        this.markDecision(o.decisionId, "opened", `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u062A\u0646\u0641\u0651\u0630 \u0639\u0646\u062F ${r.fillPrice.toFixed(4)} (${r.position?.notional?.toFixed(2) ?? "?"}$)`);
         this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: true, reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u062A\u0646\u0641\u0651\u0630 \u0639\u0646\u062F ${r.fillPrice.toFixed(4)}.` });
       } else {
         o.status = "canceled";
@@ -2785,6 +2869,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const o = (this.state.orders || []).find((x) => x.id === id);
       if (!o || o.status !== "open") return { ok: false };
       o.status = "canceled";
+      this.markDecision(o.decisionId, "canceled", "\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0644\u063A\u0649 \u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0645\u062D\u062F\u0648\u062F.");
       this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: false, reason: "\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0644\u063A\u0649 \u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0645\u062D\u062F\u0648\u062F." });
       this.save();
       return { ok: true };
@@ -2978,7 +3063,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         if (d.accepted) this.bumpAgentStat(d.agentId, "accepted");
         else this.bumpAgentStat(d.agentId, "rejected", d.text);
       }
-      for (const acc of accepted) this.tryOpen(acc, now, "live", regime);
+      for (const acc of accepted) {
+        const res = this.tryOpen(acc, now, "live", regime) || { status: "rejected", text: "\u0628\u0644\u0627 \u0646\u062A\u064A\u062C\u0629" };
+        this.markDecision(acc.decisionId, res.status, res.text);
+      }
     }
     bumpAgentStat(agentId, key, extra) {
       const stats = this.state.stats.agentStats = this.state.stats.agentStats || {};
@@ -3077,11 +3165,11 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     }
     pushDecisions(list) {
       for (const d of list) this.state.decisions.push(d);
-      if (this.state.decisions.length > 400) this.state.decisions = this.state.decisions.slice(-400);
+      if (this.state.decisions.length > 600) this.state.decisions = this.state.decisions.slice(-600);
     }
     pushRiskLog(entry) {
       this.state.riskLog.push(entry);
-      if (this.state.riskLog.length > 300) this.state.riskLog = this.state.riskLog.slice(-300);
+      if (this.state.riskLog.length > 600) this.state.riskLog = this.state.riskLog.slice(-600);
     }
     maybeSave() {
       const now = this.clock();
@@ -3567,6 +3655,20 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     return snap.openPositions > 0 ? "#22c55e" : "#4a5b6d";
   }
   var STATUS_TXT = { "#22c55e": "\u0646\u0634\u0637", "#ef4444": "\u062E\u0633\u0627\u0631\u0629", "#f59e0b": "\u062A\u062D\u0644\u064A\u0644", "#4a5b6d": "\u0645\u062A\u0648\u0642\u0641" };
+  var OUTCOME_LABEL = {
+    opened: ["\u062A\u0646\u0641\u0630\u062A", "ok"],
+    order: ["\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F", "warn"],
+    rejected: ["\u0645\u0631\u0641\u0648\u0636\u0629", "no"],
+    expired: ["\u0627\u0646\u062A\u0647\u062A", "no"],
+    canceled: ["\u062A\u0644\u063A\u062A", "no"]
+  };
+  function outcomeLine(d) {
+    if (d.marker && d.kind === "conflict-resolved") return `<span class="tag">\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u0648\u0627\u0641\u0642</span>`;
+    if (d.kind === "order-expired") return `<span class="tag no">\u0623\u0645\u0631 \u0627\u0646\u062A\u0647\u0649</span> <span class="dim tiny">${esc(d.text)}</span>`;
+    if (!d.outcome) return "";
+    const [label, cls] = OUTCOME_LABEL[d.outcome] || [d.outcome, ""];
+    return `<div class="tiny" style="margin-top:2px"><span class="tag ${cls}">${label}</span> <span class="dim">${esc(d.outcomeText || "")}</span></div>`;
+  }
   function fingerShape(x, baseY, w, hgt, color, code, selected, key, rotate = 0, pivot = null) {
     const active = selected === key;
     const tf = rotate ? ` transform="rotate(${rotate} ${pivot[0]} ${pivot[1]})"` : "";
@@ -3744,11 +3846,16 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     <div class="sep"></div>
     <div class="log">
       ${list.length ? list.map((d) => `
-        <div class="item ${d.accepted ? "ok" : "no"}">
-          <span class="t">${d.t ? hhmm(d.t) : "\u2014"}</span>
-          <span class="tag ${d.side}">${d.side === "long" ? "\u0634\u0631\u0627\u0621" : d.side === "short" ? "\u0628\u064A\u0639" : "\u0641\u0631\u0642"}</span>
-          <span class="bold tiny">${esc(AGENT_BY_ID[d.agentId]?.code || d.agentId)}</span>
-          <span class="dim tiny">${esc(d.text)}</span>
+        <div class="item ${d.outcome === "opened" || d.accepted === true && !d.outcome ? "ok" : d.accepted === false || d.outcome === "rejected" || d.outcome === "expired" ? "no" : ""}">
+          <div style="flex:1">
+            <div class="row wrap" style="gap:6px">
+              <span class="t">${d.t ? hhmm(d.t) : "\u2014"}</span>
+              ${d.side ? `<span class="tag ${d.side}">${d.side === "long" ? "\u0634\u0631\u0627\u0621" : d.side === "short" ? "\u0628\u064A\u0639" : "\u0641\u0631\u0642"}</span>` : ""}
+              <span class="bold tiny">${esc(AGENT_BY_ID[d.agentId]?.code || d.agentId || "\u2014")}</span>
+              <span class="dim tiny">${esc(d.text)}</span>
+            </div>
+            ${outcomeLine(d)}
+          </div>
         </div>`).join("") : `<div class="item"><span class="dim">\u0627\u0644\u0639\u0642\u0644 \u0627\u0644\u0645\u0631\u0643\u0632\u064A \u0645\u0627 \u0627\u0633\u062A\u0642\u0628\u0644\u0634 \u0625\u0634\u0627\u0631\u0627\u062A \u0628\u0639\u062F.</span></div>`}
     </div>
   </div>`;
