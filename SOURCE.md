@@ -937,7 +937,7 @@ export function drawHeat(canvas, rows) {
 ~~~
 
 
-## `src/engine.js` (1124 سطر)
+## `src/engine.js` (1127 سطر)
 
 ~~~js
 // ===== engine.js — the tick loop that ties everything together =====
@@ -2045,7 +2045,10 @@ function migrate(state) {
   // When the decision timeframe changes (15m → 4H), the old cursor would block
   // every new candle until one opens after it, so the replay starts clean.
   const savedInterval = state.engine && state.engine.interval;
-  if (savedInterval !== INTERVAL) {
+  // the cursor is only meaningful for the timeframe that wrote it: a saved 15m
+  // timestamp is not aligned to a 4H bar, so it can never match a 4H candle
+  const cursorOffGrid = Object.values(merged.engine.lastCandle || {}).some((t) => !Number.isFinite(t) || t % INTERVAL_MS !== 0);
+  if (savedInterval !== INTERVAL || cursorOffGrid) {
     merged.engine.interval = INTERVAL;
     merged.engine.lastCandle = {};
     merged.engine.processed = 0;
