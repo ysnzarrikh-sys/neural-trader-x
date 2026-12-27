@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Rebuild src/ from the published source (SOURCE.md)
+        run: node tools/unpack.mjs
+
       - name: Run the engine on the last closed 4H candle
         id: engine
         continue-on-error: true
