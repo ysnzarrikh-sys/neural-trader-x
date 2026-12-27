@@ -1,0 +1,48 @@
+name: paper-trading
+
+# The engine runs here, not in the browser: hourly it checks whether a new 4H
+# candle closed, and only then does it trade. The phone can stay off.
+on:
+  schedule:
+    - cron: "5 * * * *"      # every hour at :05 UTC
+  workflow_dispatch:          # manual run from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ntx-paper-trading
+  cancel-in-progress: false
+
+jobs:
+  run-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run the engine on the last closed 4H candle
+        id: engine
+        continue-on-error: true
+        run: node runner/run.mjs
+
+      - name: Commit the ledger
+        run: |
+          git config user.name "neural-trader-x"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "paper run $(date -u +%FT%TZ)"
+            git push
+          fi
+
+      - name: Fail loudly when the run failed
+        if: steps.engine.outcome == 'failure'
+        run: |
+          echo "::error::the engine run failed — see data/runs.jsonl for the reason"
+          exit 1
