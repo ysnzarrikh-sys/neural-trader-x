@@ -1,11 +1,12 @@
 # NEURAL TRADER X — المصدر الكامل
 
 هاد الملف مولّد أوتوماتيكيا من نفس الملفات اللي كيتبنى منها `dist/index.html`.
+ما تعدلوش باليد: عاود شغل `node tools/source.mjs`.
 
-البناء: `node build.mjs` (esbuild → ملف واحد) · الاختبارات: `node --test tests/*.test.mjs`
+البناء: `node build.mjs` (esbuild → ملف واحد) · الاختبارات: `node --test tests/*.test.mjs` · تشخيص على داتا حقيقية: `node tools/diagnose.mjs`
 
 
-## `src/agents.js` (474 سطر)
+## `src/agents.js` (480 سطر)
 
 ~~~js
 // ===== agents.js — the ten independent strategies =====
@@ -30,38 +31,39 @@ function bookImbalance(depth, levels = 10) {
 }
 
 // ---- L1 TREND MASTER -------------------------------------------------------
+// القاعدة الثابتة اللي خرجت من المختبر (walk-forward على 8 جولات): 4H، EMA 13/34
+// فوق EMA200، دخول مع الاتجاه، وقف 3×ATR، هدف 3R. ما كاين حتى تحسين أوتوماتيكي.
 const trendMaster = {
   id: "trend_master",
   code: "L1",
   name: "TREND MASTER",
   nameAr: "سيد الاتجاه",
-  strategyAr: "EMA 9/21/50/200 + ميل المتوسط — كيتبع الاتجاه العام ويحيد على عكسو",
-  timeframe: "15m",
+  strategyAr: "EMA 13/34 فوق EMA200 + ميل المتوسط — دخول مع الاتجاه، وقف 3×ATR، هدف 3R",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles } = ctx;
     if (i < 205) return null;
     const c = candles[i];
     const atr = atrOf(ctx);
-    const e9 = s.ema9[i], e21 = s.ema21[i], e50 = s.ema50[i], e200 = s.ema200[i], slope = s.ema21Slope[i];
-    if ([e9, e21, e50, e200, slope].some((v) => v == null) || !atr) return null;
-    const sep = Math.abs(e9 - e21) / atr;
-    const up = e9 > e21 && e21 > e50 && c.c > e200 && slope > 0;
-    const down = e9 < e21 && e21 < e50 && c.c < e200 && slope < 0;
+    const e13 = s.ema13[i], e34 = s.ema34[i], e200 = s.ema200[i], slope = s.ema34Slope[i];
+    if ([e13, e34, e200, slope].some((v) => v == null) || !atr) return null;
+    const sep = Math.abs(e13 - e34) / atr;
+    const up = e13 > e34 && c.c > e200 && slope > 0;
+    const down = e13 < e34 && c.c < e200 && slope < 0;
     if (!up && !down) return null;
     if (sep < 0.15) return null; // averages still tangled: no real trend
     const strength = clamp(0.45 + Math.min(0.35, sep * 0.25) + Math.min(0.2, Math.abs(slope) / c.c * 100 * 40), 0, 1);
+    const stopDist = 3 * atr;
     if (up) {
-      const stop = c.c - 1.5 * atr;
       return {
-        side: "long", strength, entry: c.c, stop, target: c.c + 3 * atr,
-        reason: `ترتيب المتوسطات صاعد (EMA9>21>50) والسعر فوق EMA200، ميل EMA21 موجب. المسافة بين 9 و21 = ${sep.toFixed(2)}×ATR.`,
+        side: "long", strength, entry: c.c, stop: c.c - stopDist, target: c.c + 3 * stopDist,
+        reason: `EMA13 فوق EMA34 والسعر فوق EMA200، ميل EMA34 موجب. المسافة بين 13 و34 = ${sep.toFixed(2)}×ATR. وقف 3×ATR وهدف 3R.`,
         tags: ["trend", "ema"], meta: { sep, slope },
       };
     }
-    const stop = c.c + 1.5 * atr;
     return {
-      side: "short", strength, entry: c.c, stop, target: c.c - 3 * atr,
-      reason: `ترتيب المتوسطات هابط (EMA9<21<50) والسعر تحت EMA200، ميل EMA21 سالب. المسافة = ${sep.toFixed(2)}×ATR.`,
+      side: "short", strength, entry: c.c, stop: c.c + stopDist, target: c.c - 3 * stopDist,
+      reason: `EMA13 تحت EMA34 والسعر تحت EMA200، ميل EMA34 سالب. المسافة = ${sep.toFixed(2)}×ATR. وقف 3×ATR وهدف 3R.`,
       tags: ["trend", "ema"], meta: { sep, slope },
     };
   },
@@ -74,7 +76,7 @@ const scalpingAi = {
   name: "SCALPING AI",
   nameAr: "الوكيل السريع",
   strategyAr: "حركة قصيرة المدى + RSI(7)، وكيرفض الإشارة إلا كانت الحركة كتغطي الرسوم والانزلاق",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles } = ctx;
     if (i < 30) return null;
@@ -114,7 +116,7 @@ const momentumHunter = {
   name: "MOMENTUM HUNTER",
   nameAr: "صياد الزخم",
   strategyAr: "انفجار حجم + RSI + MACD + اختراق 20 شمعة، وكيمنع الدخول المتأخر بعد ارتفاع حاد",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles } = ctx;
     if (i < 96) return null;
@@ -148,10 +150,11 @@ const momentumHunter = {
 const volumeIntel = {
   id: "volume_intel",
   code: "L4",
+  unproven: true,
   name: "VOLUME INTELLIGENCE",
   nameAr: "ذكاء السيولة",
   strategyAr: "حجم التداول + OBV + عمق دفتر الأوامر — وكيستبعد العملات ضعيفة السيولة",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles, ticker, depth } = ctx;
     if (i < 40) return null;
@@ -191,7 +194,7 @@ const breakoutAi = {
   name: "BREAKOUT AI",
   nameAr: "كاشف الاختراقات",
   strategyAr: "دعم/مقاومة 20 و55 شمعة + تأكيد بالحجم، وكيرفض الاختراق إلا كان R:R ضعيف",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles } = ctx;
     if (i < 60) return null;
@@ -236,7 +239,7 @@ const meanReversion = {
   name: "MEAN REVERSION",
   nameAr: "العودة للمتوسط",
   strategyAr: "Bollinger + RSI — كيدخل عكس التطرف، وكيتجنب الدخول إلا كان النطاق كيتوسع (ترند)",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles } = ctx;
     if (i < 40) return null;
@@ -275,10 +278,11 @@ const meanReversion = {
 const sentimentAi = {
   id: "sentiment_ai",
   code: "R2",
+  unproven: true,
   name: "MARKET SENTIMENT AI",
   nameAr: "معنويات السوق",
   strategyAr: "Fear & Greed + معدل التمويل + نسبة الشراء/البيع — كيخدم غير فالتطرف وفالعملات الكبار",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles, sym, market } = ctx;
     if (!["BTC/USDT", "ETH/USDT"].includes(sym)) return null;
@@ -333,6 +337,7 @@ const sentimentAi = {
 const arbitrageScanner = {
   id: "arbitrage",
   code: "R3",
+  unproven: true,
   name: "ARBITRAGE SCANNER",
   nameAr: "ماسح الفروق",
   strategyAr: "كيقارن نفس الأصل بين المنصات، وكيحسب الرسوم والتحويل — وكيرفض إلا ما بقاش ربح صافي",
@@ -370,10 +375,11 @@ const arbitrageScanner = {
 const smartMoney = {
   id: "smart_money",
   code: "R4",
+  unproven: true,
   name: "SMART MONEY ANALYST",
   nameAr: "تحليل دفتر الأوامر",
   strategyAr: "اختلال دفتر الأوامر (عرض/طلب) — بلا أي ادعاء بمعرفة تحركات المؤسسات",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles, depth } = ctx;
     if (i < 30) return null;
@@ -420,7 +426,7 @@ const experimentalAi = {
   name: "EXPERIMENTAL AI",
   nameAr: "المختبر",
   strategyAr: "استراتيجية جديدة (EMA13/34 + فلتر ATR) — ما كتداولش حتى تجتاز اختبار خارج العينة",
-  timeframe: "15m",
+  timeframe: "4H",
   analyze(ctx) {
     const { i, s, candles, sym, market } = ctx;
     if (i < 60) return null;
@@ -484,7 +490,8 @@ export function detectRegime(btcSeries, i) {
 }
 ~~~
 
-## `src/allocation.js` (61 سطر)
+
+## `src/allocation.js` (62 سطر)
 
 ~~~js
 // ===== allocation.js — adaptive capital allocation =====
@@ -550,7 +557,8 @@ export function allocateEvenly(agentIds, totalCapital) {
 }
 ~~~
 
-## `src/app.js` (59 سطر)
+
+## `src/app.js` (72 سطر)
 
 ~~~js
 // ===== app.js — boot, timers, visibility =====
@@ -591,7 +599,14 @@ engine.on(() => {
 async function start() {
   splash("كنجيب داتا السوق وكندير إعادة تشغيل الشموع…");
   try {
-    const view = await engine.boot();
+    const view = await Promise.race([
+      engine.boot(),
+      new Promise((resolve) => setTimeout(() => resolve(null), 30000)),
+    ]);
+    if (!view) {
+      splash("الشبكة بطيئة", "ما جاوبش حتى مصدر ف30 ثانية. شيك فالكونيكسيون ومن بعد عاود حّل الصفحة.", true);
+      return;
+    }
     if (!engine.primary) {
       splash("ما قدرتش نوصل لأي مصدر داتا", "كل المنصات العمومية ما جاوبوش. شيك فالكونيكسيون ومن بعد عاود حّل الصفحة.", true);
       return;
@@ -602,7 +617,12 @@ async function start() {
     return;
   }
   setInterval(async () => {
-    try { await engine.tickLive(); } catch (e) { /* a failed tick must not kill the loop */ }
+    try {
+      await engine.tickLive();
+    } catch (e) {
+      // a failed tick must not kill the loop, but it must not vanish either
+      engine.lastError = "تحديث لحظي: " + (e && e.message ? e.message : e);
+    }
   }, LIVE_TICK_MS);
   setInterval(() => render(engine.view()), 30000);
   document.addEventListener("visibilitychange", () => {
@@ -614,7 +634,8 @@ async function start() {
 start();
 ~~~
 
-## `src/backtest.js` (115 سطر)
+
+## `src/backtest.js` (116 سطر)
 
 ~~~js
 // ===== backtest.js — historical simulation, honestly labelled =====
@@ -734,7 +755,8 @@ export function testVariant(candles, { stopMult = 1.5, targetMult = 3 } = {}) {
 }
 ~~~
 
-## `src/charts.js` (175 سطر)
+
+## `src/charts.js` (176 سطر)
 
 ~~~js
 // ===== charts.js — small canvas renderers, no external chart library =====
@@ -914,7 +936,8 @@ export function drawHeat(canvas, rows) {
 }
 ~~~
 
-## `src/engine.js` (1058 سطر)
+
+## `src/engine.js` (1113 سطر)
 
 ~~~js
 // ===== engine.js — the tick loop that ties everything together =====
@@ -924,7 +947,7 @@ import { SYMBOLS, INTERVAL_MS, probeSources, fetchHistory, fetchTickers, fetchDe
 import { computeSeries } from "./indicators.js";
 import { AGENTS, detectRegime } from "./agents.js";
 import { orchestrate } from "./orchestrator.js";
-import { checkEntry, correlationWithOpen, createRiskState, updateRiskState, applyHalts, clampRisk, DEFAULT_RISK, dataFresh } from "./risk.js";
+import { checkEntry, correlationWithOpen, correlationProfile, createRiskState, updateRiskState, applyHalts, clampRisk, DEFAULT_RISK, dataFresh } from "./risk.js";
 import { createAgentState, agentEquity, agentSnapshot, totalEquity } from "./portfolio.js";
 import { openPosition, closePosition, checkStops, updateTrailing, FEE_BPS } from "./execution.js";
 import { allocateEvenly, computeAllocation } from "./allocation.js";
@@ -1015,8 +1038,7 @@ export class Engine {
   }
 
   async boot() {
-    this.state = this.storage?.load?.() || freshState();
-    if (this.state.v !== STATE_VERSION) this.state = migrate(this.state);
+    this.state = migrate(this.storage?.load?.() || freshState());
     this.state.stats.boots = (this.state.stats.boots || 0) + 1;
     this.sources = await this.fx.probeSources();
     this.primary = this.choosePrimary();
@@ -1277,7 +1299,10 @@ export class Engine {
       if (d.accepted) this.bumpAgentStat(d.agentId, "accepted");
       else this.bumpAgentStat(d.agentId, "rejected", d.text);
     }
-    for (const acc of accepted) this.tryOpen(acc, now, "replay", regime);
+    for (const acc of accepted) {
+      const res = this.tryOpen(acc, now, "replay", regime) || { status: "rejected", text: "بلا نتيجة" };
+      this.markDecision(acc.decisionId, res.status, res.text);
+    }
     this.afterStep(now, true);
   }
 
@@ -1324,6 +1349,7 @@ export class Engine {
     const open = this.openPositions();
     const returns = this.returnsMap();
     const corr = correlationWithOpen(signal, open, returns);
+    const corrProf = correlationProfile(signal, open, returns);
     const res = checkEntry({
       settings: this.state.settings,
       risk: this.state.risk,
@@ -1333,25 +1359,27 @@ export class Engine {
       prices: this.prices,
       openPositions: open,
       corrWithOpen: corr,
+      corrProfile: corrProf,
       lastCandleTime: this.lastCandleTime(),
       now,
       returnsBySymbol: returns,
     });
     if (!res.approved) {
       this.pushRiskLog({ t: now, sym: signal.sym, agentId, approved: false, reason: res.reason, checks: res.checks, score: candidate.score });
-      return;
+      return { status: "rejected", text: res.reason };
     }
     const sig = applyParams(signal, as.params);
     // price-sensitive strategies rest a limit order instead of taking the market
     if (LIMIT_AGENTS.has(agentId) && sig.kind !== "spread") {
       const placed = this.placeLimitOrder({ agentId, signal: sig, sizeQuote: res.sizeQuote, now, mode, regime });
       if (placed.ok) {
+        placed.order.decisionId = candidate.decisionId || null;
         this.pushRiskLog({
           t: now, sym: sig.sym, agentId, approved: true,
           reason: `أمر محدود ${sig.side === "long" ? "شراء" : "بيع"} عند ${sig.entry.toFixed(4)} (${placed.offsetPct.toFixed(2)}% أحسن من السوق) صالح ${ORDER_TTL_CANDLES} شموع.`,
           checks: res.checks, size: res.sizeQuote, score: candidate.score,
         });
-        return;
+        return { status: "order", text: `أمر محدود عند ${sig.entry.toFixed(4)} صالح ${ORDER_TTL_CANDLES} شموع` };
       }
     }
     const r = openPosition({
@@ -1367,9 +1395,24 @@ export class Engine {
     });
     this.pushRiskLog({
       t: now, sym: signal.sym, agentId, approved: !!r.ok,
-      reason: r.ok ? `فتح ${signal.side === "long" ? "شراء" : "بيع"} بـ${res.sizeQuote.toFixed(2)}$ (انزلاق ${r.slipBps} نقطة أساس)` : r.error,
+      reason: r.ok ? `فتح ${signal.side === "long" ? "شراء" : "بيع"} بـ${res.sizeQuote.toFixed(2)}$ (انزلاق ${r.slipBps} نقطة أساس)${res.sizeScale && res.sizeScale < 1 ? " — نصف الحجم بسبب الارتباط" : ""}` : r.error,
       checks: res.checks, size: res.sizeQuote, score: candidate.score,
     });
+    if (!r.ok) return { status: "rejected", text: r.error || "التنفيذ رفض الأمر" };
+    return {
+      status: "opened",
+      text: `فتح ${signal.side === "long" ? "شراء" : "بيع"} بـ${res.sizeQuote.toFixed(2)}$${res.sizeScale && res.sizeScale < 1 ? " (نصف الحجم بسبب الارتباط)" : ""}`,
+    };
+  }
+
+  // Attach the real outcome to the decision that produced it, so an "accepted"
+  // line can never sit there without saying what happened next.
+  markDecision(decisionId, status, text) {
+    if (!decisionId) return;
+    const d = (this.state.decisions || []).find((x) => x.id === decisionId);
+    if (!d) return;
+    d.outcome = status;
+    d.outcomeText = text;
   }
 
   placeLimitOrder({ agentId, signal, sizeQuote, now, mode, regime }) {
@@ -1382,7 +1425,7 @@ export class Engine {
     const dir = signal.side === "long" ? -1 : 1; // wait for a better price
     const price = signal.entry + dir * LIMIT_OFFSET_ATR * atr;
     if (price <= 0) return { ok: false };
-    if (this.state.orders.some((o) => o.status === "open" && o.sym === signal.sym && o.agentId === agentId)) return { ok: false };
+    if ((this.state.orders || []).some((o) => o.status === "open" && o.sym === signal.sym && o.agentId === agentId)) return { ok: false };
     const order = {
       id: uid("ord"),
       agentId,
@@ -1402,7 +1445,12 @@ export class Engine {
       regime,
     };
     this.state.orders.push(order);
-    if (this.state.orders.length > 80) this.state.orders = this.state.orders.slice(-80);
+    if (this.state.orders.length > 200) {
+      const openOnes = this.state.orders.filter((o) => o.status === "open");
+      const recent = this.state.orders.slice(-200);
+      const seen = new Set();
+      this.state.orders = [...openOnes, ...recent].filter((o) => (seen.has(o.id) ? false : (seen.add(o.id), true)));
+    }
     this.bumpAgentStat(agentId, "orders");
     return { ok: true, order, offsetPct: (Math.abs(price - signal.entry) / signal.entry) * 100 };
   }
@@ -1412,7 +1460,10 @@ export class Engine {
       if (o.status !== "open" || o.sym !== sym) continue;
       if (now > o.expiresAt) {
         o.status = "expired";
-        this.pushRiskLog({ t: now, sym, agentId: o.agentId, approved: false, reason: `أمر محدود انتهت صلاحيتو عند ${o.price.toFixed(4)} بلا تنفيذ.` });
+        const text = `أمر محدود عند ${o.price.toFixed(4)} انتهت صلاحيتو بلا تنفيذ (السعر ما وصلوش).`;
+        this.pushRiskLog({ t: now, sym, agentId: o.agentId, approved: false, reason: text });
+        this.markDecision(o.decisionId, "expired", text);
+        this.pushDecisions([{ t: now, sym, agentId: o.agentId, side: o.side, kind: "order-expired", accepted: false, marker: true, id: `d-${now}-exp-${o.id}`, text }]);
         continue;
       }
       const touched = o.side === "long" ? candle.l <= o.price : candle.h >= o.price;
@@ -1428,6 +1479,9 @@ export class Engine {
       if (px == null) continue;
       if (now > o.expiresAt) {
         o.status = "expired";
+        const text = `أمر محدود عند ${o.price.toFixed(4)} انتهت صلاحيتو بلا تنفيذ (السعر ما وصلوش).`;
+        this.markDecision(o.decisionId, "expired", text);
+        this.pushDecisions([{ t: now, sym: o.sym, agentId: o.agentId, side: o.side, kind: "order-expired", accepted: false, marker: true, id: `d-${now}-exp-${o.id}`, text }]);
         continue;
       }
       const touched = o.side === "long" ? px <= o.price : px >= o.price;
@@ -1446,10 +1500,12 @@ export class Engine {
       settings: this.state.settings, risk: this.state.risk, signal, agentState: as,
       agentEquity: agentEquity(as, this.prices), prices: this.prices, openPositions: this.openPositions(),
       corrWithOpen: correlationWithOpen(signal, this.openPositions(), this.returnsMap()),
+      corrProfile: correlationProfile(signal, this.openPositions(), this.returnsMap()),
       lastCandleTime: this.lastCandleTime(), now, returnsBySymbol: this.returnsMap(),
     });
     if (!res.approved) {
       o.status = "canceled";
+      this.markDecision(o.decisionId, "rejected", `الأمر المحدود تلغى وقت التنفيذ: ${res.reason}`);
       this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: false, reason: `أمر محدود تلغى وقت التنفيذ: ${res.reason}` });
       return;
     }
@@ -1461,6 +1517,7 @@ export class Engine {
       o.status = "filled";
       o.filledAt = now;
       o.fillPrice = r.fillPrice;
+      this.markDecision(o.decisionId, "opened", `أمر محدود تنفّذ عند ${r.fillPrice.toFixed(4)} (${r.position?.notional?.toFixed(2) ?? "?"}$)`);
       this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: true, reason: `أمر محدود تنفّذ عند ${r.fillPrice.toFixed(4)}.` });
     } else {
       o.status = "canceled";
@@ -1471,6 +1528,7 @@ export class Engine {
     const o = (this.state.orders || []).find((x) => x.id === id);
     if (!o || o.status !== "open") return { ok: false };
     o.status = "canceled";
+    this.markDecision(o.decisionId, "canceled", "المستخدم لغى الأمر المحدود.");
     this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: false, reason: "المستخدم لغى الأمر المحدود." });
     this.save();
     return { ok: true };
@@ -1539,7 +1597,7 @@ export class Engine {
     const btc = this.candles["BTC/USDT"];
     for (const [id, l] of Object.entries(learns)) {
       if (!l.degrading) continue;
-      if (this.state.proposals.some((p) => p.agentId === id && p.status === "pending")) continue;
+      if ((this.state.proposals || []).some((p) => p.agentId === id && p.status === "pending")) continue;
       let sandbox = null;
       try {
         if (btc?.length) sandbox = testVariant(btc, { stopMult: 1.9, targetMult: 2.6 });
@@ -1663,7 +1721,10 @@ export class Engine {
       if (d.accepted) this.bumpAgentStat(d.agentId, "accepted");
       else this.bumpAgentStat(d.agentId, "rejected", d.text);
     }
-    for (const acc of accepted) this.tryOpen(acc, now, "live", regime);
+    for (const acc of accepted) {
+      const res = this.tryOpen(acc, now, "live", regime) || { status: "rejected", text: "بلا نتيجة" };
+      this.markDecision(acc.decisionId, res.status, res.text);
+    }
   }
 
   bumpAgentStat(agentId, key, extra) {
@@ -1758,12 +1819,12 @@ export class Engine {
 
   pushDecisions(list) {
     for (const d of list) this.state.decisions.push(d);
-    if (this.state.decisions.length > 400) this.state.decisions = this.state.decisions.slice(-400);
+    if (this.state.decisions.length > 600) this.state.decisions = this.state.decisions.slice(-600);
   }
 
   pushRiskLog(entry) {
     this.state.riskLog.push(entry);
-    if (this.state.riskLog.length > 300) this.state.riskLog = this.state.riskLog.slice(-300);
+    if (this.state.riskLog.length > 600) this.state.riskLog = this.state.riskLog.slice(-600);
   }
 
   maybeSave() {
@@ -1972,12 +2033,29 @@ function migrate(state) {
     const as = merged.agents[a.id];
     if (as.capitalBase == null) as.capitalBase = as.initial ?? merged.settings.capitalPerAgent;
   }
+  // decisions written by an older build never recorded what happened after them:
+  // say so plainly instead of leaving an "accepted" line that explains nothing
+  merged.decisions = (Array.isArray(state.decisions) ? state.decisions : []).map((d) =>
+    d && d.agentId && d.accepted === true && !d.outcome && !d.marker
+      ? { ...d, outcome: "legacy", outcomeText: "قرار من نسخة قديمة: ما تسجلش شنو وقع من بعدو" }
+      : d
+  );
   merged.engine = { ...fresh.engine, ...(state.engine || {}) };
+  merged.orders = Array.isArray(state.orders) ? state.orders : [];
+  merged.proposals = Array.isArray(state.proposals) ? state.proposals : [];
+  merged.riskLog = Array.isArray(state.riskLog) ? state.riskLog : [];
+  merged.equityCurve = Array.isArray(state.equityCurve) ? state.equityCurve : [];
+  merged.stats = { ...fresh.stats, ...(state.stats || {}) };
+  merged.stats.agentStats = merged.stats.agentStats || {};
+  merged.allocation = { ...fresh.allocation, ...(state.allocation || {}) };
+  // the traded universe is code-defined: a saved state must not keep a symbol we dropped
+  merged.settings.universe = SYMBOLS.map((s) => s.sym);
   return merged;
 }
 ~~~
 
-## `src/execution.js` (191 سطر)
+
+## `src/execution.js` (192 سطر)
 
 ~~~js
 // ===== execution.js — paper broker =====
@@ -2173,37 +2251,8 @@ export function clampFee(bps) {
 }
 ~~~
 
-## `src/index.html` (25 سطر)
 
-~~~html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="NEURAL TRADER X — منصة تداول ورقية ب10 وكلاء ذكاء اصطناعي مستقلين، عقل مركزي، وإدارة مخاطر، على بيانات سوق حية.">
-<title>NEURAL TRADER X — منصة تداول ب10 وكلاء</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1512'/%3E%3Cpath d='M18 46V18l28 28V18' stroke='%2322c55e' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>
-__CSS__
-</style>
-</head>
-<body>
-<div id="app">
-  <div style="min-height:100vh;display:grid;place-items:center;color:#8b9bb0;font-size:14px">كنشعل المحرك…</div>
-</div>
-<script>window.__NTX_TESTS__ = __TESTS__;</script>
-<script>
-__JS__
-</script>
-</body>
-</html>
-~~~
-
-## `src/indicators.js` (203 سطر)
+## `src/indicators.js` (205 سطر)
 
 ~~~js
 // ===== indicators.js — every indicator is a series aligned to the candle array =====
@@ -2392,6 +2441,7 @@ export function computeSeries(candles) {
     ema50: ema(closes, 50),
     ema200: ema(closes, 200),
     ema21Slope: slope(ema(closes, 21), 5),
+    ema34Slope: slope(ema(closes, 34), 5),
     rsi7: rsi(closes, 7),
     rsi14: rsi(closes, 14),
     macd: m.line,
@@ -2411,7 +2461,8 @@ export function computeSeries(candles) {
 }
 ~~~
 
-## `src/learning.js` (104 سطر)
+
+## `src/learning.js` (108 سطر)
 
 ~~~js
 // ===== learning.js — memory, degradation detection, proposals =====
@@ -2444,7 +2495,10 @@ export function agentLearning(agentState) {
     degrading,
     improving,
     note,
-    weight: degrading ? 0.75 : 1, // the orchestrator multiplies performance by this
+    // ما كاينش تعديل أوتوماتيكي: الوزن ثابت 1. المختبر بيّن بلي «أحسن بارامترات فكل جولة»
+    // كتخسر (−0.116% فكل صفقة) والقاعدة الثابتة كتربح (+0.100%). الاقتراحات كتبقى
+    // محتاجة موافقة المستخدم، وما كتطبقش بوحدها.
+    weight: 1,
   };
 }
 
@@ -2520,7 +2574,8 @@ export function learningSummary(learnings) {
 }
 ~~~
 
-## `src/market.js` (338 سطر)
+
+## `src/market.js` (356 سطر)
 
 ~~~js
 // ===== market.js — public market data with automatic source failover =====
@@ -2528,8 +2583,10 @@ export function learningSummary(learnings) {
 // Every number the platform acts on comes from one of these public endpoints,
 // and the UI always shows which source answered.
 
-export const INTERVAL = "15m";
-export const INTERVAL_MS = 15 * 60 * 1000;
+// القرار كيتاخد على شمعة 4 ساعات. 15 دقيقة بقات غير للتنفيذ ومراقبة السعر
+// (الأسعار اللحظية ودفتر الأوامر كل 15 ثانية)، ماشي لقرار الدخول.
+export const INTERVAL = "4H";
+export const INTERVAL_MS = 4 * 60 * 60 * 1000;
 
 export const SYMBOLS = [
   { sym: "BTC/USDT", base: "BTC" },
@@ -2543,7 +2600,7 @@ export const SYMBOLS = [
   { sym: "LINK/USDT", base: "LINK" },
   { sym: "DOT/USDT", base: "DOT" },
   { sym: "LTC/USDT", base: "LTC" },
-  { sym: "TON/USDT", base: "TON" },
+  { sym: "TRX/USDT", base: "TRX" },
 ];
 
 const KRAKEN_NAMES = { BTC: "XBT", DOGE: "XDG" };
@@ -2559,6 +2616,14 @@ async function jget(url, ms = 9000) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Never let one slow venue hold up the whole app.
+function withTimeout(promise, ms, fallback = null) {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
 }
 
 function normalise(rows) {
@@ -2588,7 +2653,8 @@ const okx = {
     for (const s of symbols) {
       const t = map[okx.pair(s)];
       if (!t) continue;
-      out[s.sym] = { last: +t.last, bid: +t.bidPx, ask: +t.askPx, volQuote24: +t.volCcy24h * +t.last, ts: +t.ts };
+      // OKX spot: volCcy24h is already volume in the quote currency (USD) — multiplying by price double-counts it
+      out[s.sym] = { last: +t.last, bid: +t.bidPx, ask: +t.askPx, volQuote24: +t.volCcy24h, ts: +t.ts };
     }
     return out;
   },
@@ -2705,15 +2771,15 @@ const kraken = {
   },
   async tickers(symbols) {
     const out = {};
-    for (const s of symbols) {
+    await Promise.all(symbols.map(async (s) => {
       try {
-        const d = await jget(`https://api.kraken.com/0/public/Ticker?pair=${kraken.pair(s)}`, 7000);
-        if (d.error?.length) continue;
+        const d = await jget(`https://api.kraken.com/0/public/Ticker?pair=${kraken.pair(s)}`, 6000);
+        if (d.error?.length) return;
         const key = Object.keys(d.result)[0];
         const t = d.result[key];
         out[s.sym] = { last: +t.c[0], bid: +t.b[0], ask: +t.a[0], volQuote24: +t.v[1] * +t.c[0], ts: Date.now() };
-      } catch (e) { /* skip */ }
-    }
+      } catch (e) { /* one symbol missing must not stall the batch */ }
+    }));
     return out;
   },
   async depth(sym, limit = 20) {
@@ -2781,12 +2847,12 @@ export async function fetchCrossPrices(symbols, healthyIds) {
   const bySym = {};
   await Promise.all(
     healthyIds.map(async (id) => {
-      try {
-        const t = await ADAPTERS[id].tickers(symbols);
-        for (const [sym, q] of Object.entries(t)) {
-          (bySym[sym] = bySym[sym] || {})[id] = q;
-        }
-      } catch (e) { /* source down */ }
+      // a venue that does not answer within 6s is simply not part of this comparison
+      const t = await withTimeout(ADAPTERS[id].tickers(symbols), 6000, null);
+      if (!t) return;
+      for (const [sym, q] of Object.entries(t)) {
+        (bySym[sym] = bySym[sym] || {})[id] = q;
+      }
     })
   );
   return bySym;
@@ -2795,9 +2861,15 @@ export async function fetchCrossPrices(symbols, healthyIds) {
 // Sentiment inputs, all public. Each one keeps its real timestamps so a historical
 // candle is judged with what was known at that time, never with today's reading.
 export async function fetchSentiment(symbols) {
+  return withTimeout(fetchSentimentInner(symbols), 12000, {
+    at: Date.now(), fng: null, fngHistory: {}, funding: {}, fundingHistory: {}, longShort: {}, errors: ["sentiment-timeout"],
+  });
+}
+
+async function fetchSentimentInner(symbols) {
   const out = { at: Date.now(), fng: null, fngHistory: {}, funding: {}, fundingHistory: {}, longShort: {}, errors: [] };
   try {
-    const d = await jget("https://api.alternative.me/fng/?limit=0", 9000);
+    const d = await jget("https://api.alternative.me/fng/?limit=90", 8000);
     const rows = Array.isArray(d?.data) ? d.data : [];
     for (const row of rows) {
       const ts = +row.timestamp * 1000;
@@ -2863,7 +2935,8 @@ export function lastClosedCandleTime(now = Date.now()) {
 }
 ~~~
 
-## `src/orchestrator.js` (161 سطر)
+
+## `src/orchestrator.js` (169 سطر)
 
 ~~~js
 // ===== orchestrator.js — the central mind =====
@@ -2885,7 +2958,9 @@ export const WEIGHTS = {
 export const ACCEPT_THRESHOLD = 0.6;
 export const CHOP_THRESHOLD = 0.66;
 export const MIN_STRENGTH = 0.35;
-export const MAX_COST_RATIO = 0.35; // costs may not eat more than 35% of the expected move
+// التكلفة ما كتاكولش أكثر من 10% من الحركة المتوقعة. على 15 دقيقة كانت كتوصل 0.23
+// من الحركة (الصفقة كتاكل ربحها فالرسوم)، وعلى 4 ساعات كتنزل لـ0.045.
+export const MAX_COST_RATIO = 0.10;
 
 function agentPerformance(agentSnapshot) {
   if (!agentSnapshot || !agentSnapshot.trades) return { score: 0.5, note: "بلا سجل → محايد" };
@@ -2955,15 +3030,18 @@ export function orchestrate({ candidates, regime, settings, openPositions, now, 
       if (gap < 0.12) {
         for (const x of list) blocked.add(x);
         decisions.push({
-          t: now, sym, kind: "conflict", accepted: false,
+          t: now, sym, kind: "conflict", accepted: false, marker: false,
+          id: `d-${now}-conflict-${sym}`,
           text: `تعارض فـ${sym}: ${longs.length} شراء مقابل ${shorts.length} بيع، والفرق ${gap.toFixed(2)} صغير → رفض الجميع.`,
         });
       } else {
         const winnerSide = bestLong > bestShort ? "long" : "short";
         for (const x of list) if (x.signal.side !== winnerSide) blocked.add(x);
+        // this is a tie-break note, not a trade: it must never be counted as an accepted signal
         decisions.push({
-          t: now, sym, kind: "conflict-resolved", accepted: true,
-          text: `تعارض فـ${sym}: غلب جهة ${winnerSide === "long" ? "الشراء" : "البيع"} بفرق ${gap.toFixed(2)}.`,
+          t: now, sym, kind: "conflict-resolved", accepted: null, marker: true,
+          id: `d-${now}-resolved-${sym}`,
+          text: `تعارض فـ${sym}: غلب جهة ${winnerSide === "long" ? "الشراء" : "البيع"} بفرق ${gap.toFixed(2)} — ملاحظة، ماشي صفقة.`,
         });
       }
     }
@@ -2977,6 +3055,8 @@ export function orchestrate({ candidates, regime, settings, openPositions, now, 
     const base = {
       t: now, sym: sig.sym, agentId: sig.agentId, side: sig.side,
       score: +s.score.toFixed(3), parts: s.parts, threshold,
+      id: `d-${now}-${sig.agentId}-${sig.sym}-${decisions.length}`,
+      marker: false, outcome: null,
     };
     if (blocked.has(s)) {
       decisions.push({ ...base, accepted: false, text: "مرفوض بسبب تعارض الإشارات." });
@@ -3006,7 +3086,7 @@ export function orchestrate({ candidates, regime, settings, openPositions, now, 
       decisions.push({ ...base, accepted: false, text: "تجاوز سقف الصفقات المسموح فهاد الشمعة (2)." });
       continue;
     }
-    accepted.push({ ...s, decision: base });
+    accepted.push({ ...s, decision: base, decisionId: base.id });
     decisions.push({
       ...base, accepted: true,
       text: `مقبول: قوة ${(sig.strength * 100).toFixed(0)}%، توافق النظام ${(s.fit * 100).toFixed(0)}%، سيولة ${(s.liq * 100).toFixed(0)}%، تكلفة ${(s.costPct * 100).toFixed(0)}% من الحركة. ${s.perfNote}`,
@@ -3029,7 +3109,8 @@ export function costRatio(entry, target, feeBps, slipBps) {
 }
 ~~~
 
-## `src/pages.js` (290 سطر)
+
+## `src/pages.js` (291 سطر)
 
 ~~~js
 // ===== pages.js — agents comparison, trade log, analytics =====
@@ -3098,7 +3179,7 @@ export function pageAgents(v) {
         <div class="row" style="align-items:flex-start;gap:10px">
           <span class="agent-badge" style="width:32px;height:32px;font-size:12px;border-color:${agentColor(v.agents[a.id])};color:${agentColor(v.agents[a.id])}">${a.code}</span>
           <div style="flex:1">
-            <div class="small bold">${esc(a.nameAr)} <span class="dim2 tiny">${esc(a.name)} · ${a.timeframe}</span></div>
+            <div class="small bold">${esc(a.nameAr)} <span class="dim2 tiny">${esc(a.name)} · ${a.timeframe}</span>${a.unproven ? ' <span class="tag no" style="font-size:10px">غير مثبت</span>' : ''}</div>
             <div class="tiny dim">${esc(a.strategyAr)}</div>
           </div>
         </div>`).join("")}
@@ -3324,7 +3405,8 @@ export function pageScanner(v) {
 }
 ~~~
 
-## `src/pages2.js` (334 سطر)
+
+## `src/pages2.js` (345 سطر)
 
 ~~~js
 // ===== pages2.js — risk, learning, docs, settings =====
@@ -3533,9 +3615,9 @@ export function pageDocs(v) {
 
     <h4>كيفاش كتخدم الحلقة</h4>
     <ul>
-      <li>عند الفتح: كتجيب 300 شمعة (15 دقيقة) لكل عملة، كتحسب المؤشرات، ومن بعد <b>كتعاود تشغل</b> كل شمعة مسدودة من آخر نقطة مسجلة حتى دابا.</li>
+      <li>عند الفتح: كتجيب 300 شمعة (4 ساعات) لكل عملة، كتحسب المؤشرات، ومن بعد <b>كتعاود تشغل</b> كل شمعة مسدودة من آخر نقطة مسجلة حتى دابا.</li>
       <li>كل شمعة: تحديث المراكز (وقف/هدف/تريلينغ) → الوكلاء كيحللو → العقل المركزي كينقط → المخاطر كتقيس → التنفيذ الورقي → تحديث الرصيد والتراجع.</li>
-      <li>كل 15 ثانية: أسعار لحظية، فحص الوقف والهدف بالثمن الحقيقي، وتحديث الشموع إلا تسدات وحدة جديدة.</li>
+      <li>كل 15 ثانية: أسعار لحظية ودفتر الأوامر، فحص الوقف والهدف والأوامر المحدودة بالثمن الحقيقي — هادا هو التنفيذ ومراقبة السعر، وتحديث الشموع إلا تسدات شمعة 4 ساعات جديدة.</li>
     </ul>
 
     <h4>إعادة التشغيل = نتائج قابلة للتكرار</h4>
@@ -3556,8 +3638,18 @@ export function pageDocs(v) {
     <ul>
       <li><b>أوامر محدودة:</b> الوكلاء اللي كيتسناو سعر أحسن (العودة للمتوسط والاختراقات) كيحطو أمر بسعر أحسن بـ0.3×ATR، صالح 4 شموع، كيتنفذ إلا لمس السعر وكيتلغى إلا انتهت المدة — وكل خطوة مسجلة.</li>
       <li><b>ماسح السوق:</b> صفحة كتعرض كل عملة بالسعر والتغير والحجم والتقلب والسيولة، وكتقول علاش عملة مؤهلة ولا مستبعدة (داتا ناقصة ولا سيولة ضعيفة).</li>
-      <li><b>مسح الفروق:</b> كيخدم غير على الأسعار الحية بين المنصات، حيت الفرق بين منصتين ماشي حاجة تاريخية.</li>
+      <li><b>مسح الفروق:</b> كيخدم غير على الأسعار الحية بين المنصات، حيت الفرق بين منصتين ماشي حاجة تاريخية. وفالعادة الفرق الحقيقي أصغر من الرسوم (0.25%)، فهاد الوكيل كيبقى بلا صفقات — وهادشي صحيح: ما كاينش ربح صافي.</li>
     </ul>
+
+    <h4>وكلاء غير مثبتين</h4>
+    <p>هاد الوكلاء الأربعة ما قدروش يتختبرو بالشموع التاريخية، حيت كيعتمدو على داتا ما كاينش ليها تاريخ مجاني:</p>
+    <ul>
+      <li><b>R2 MARKET SENTIMENT AI</b> — نسبة الشراء/البيع ما كاينش ليها تاريخ مجاني كافي.</li>
+      <li><b>R3 ARBITRAGE SCANNER</b> — الفروق بين المنصات كتوجد غير فالوقت الحقيقي، والفرق الحقيقي فالعادة أصغر من الرسوم.</li>
+      <li><b>R4 SMART MONEY ANALYST</b> — دفتر الأوامر التاريخي ما كاينش، فالإشارة كتخدم غير فاللحظة.</li>
+      <li><b>L4 VOLUME INTELLIGENCE</b> — ما عندو نتيجة مثبتة فالتجارب (426 تركيبة، 4 سنين داتا).</li>
+    </ul>
+    <p class="tiny dim2">«غير مثبت» ماشي «خايب»: كيعني ما عندناش دليل إحصائي على أنو كيربح. باقي كيخدم ومسجل، ولكن ما كتحسبش نتيجتو كأنها مثبتة.</p>
 
     <h4>شنو حقيقي وشنو محاكاة</h4>
     <ul>
@@ -3663,7 +3755,8 @@ export function pageSettings(v) {
 }
 ~~~
 
-## `src/portfolio.js` (132 سطر)
+
+## `src/portfolio.js` (133 سطر)
 
 ~~~js
 // ===== portfolio.js — one independent paper portfolio per agent =====
@@ -3800,7 +3893,8 @@ export function totalEquity(agentStates, prices) {
 }
 ~~~
 
-## `src/render.js` (268 سطر)
+
+## `src/render.js` (269 سطر)
 
 ~~~js
 // ===== render.js — shell, routing, charts and event wiring =====
@@ -4073,7 +4167,8 @@ export function initEvents() {
 }
 ~~~
 
-## `src/risk.js` (190 سطر)
+
+## `src/risk.js` (236 سطر)
 
 ~~~js
 // ===== risk.js — the engine that sits between every agent and every order =====
@@ -4098,7 +4193,7 @@ export const DEFAULT_RISK = {
   maxDrawdownPct: 10,
   maxOpenTotal: 8,
   maxOpenPerAgent: 2,
-  maxPerSymbol: 1,
+  maxPerSymbol: 2,
   corrThreshold: 0.8,
   maxPositionPct: 50,
   feeBps: 10,
@@ -4184,7 +4279,7 @@ export function dataFresh(lastCandleTime, now, settings) {
 // The gate every proposed order must pass.
 export function checkEntry({
   settings, risk, signal, agentState, agentEquity, prices, openPositions,
-  corrWithOpen, lastCandleTime, now, returnsBySymbol,
+  corrWithOpen, corrProfile, lastCandleTime, now, returnsBySymbol,
 }) {
   const checks = [];
   const push = (name, pass, detail) => checks.push({ name, pass, detail });
@@ -4213,13 +4308,25 @@ export function checkEntry({
     push("المخاطرة/العائد", rr >= 1.0, `R:R = ${rr.toFixed(2)}`);
   }
 
-  push("الارتباط", corrWithOpen < r.corrThreshold, `أعلى ارتباط مع مركز مفتوح = ${corrWithOpen.toFixed(2)}`);
+  const corrMax = corrProfile ? corrProfile.max : corrWithOpen;
+  const corrCount = corrProfile ? corrProfile.count : 0;
+  let sizeScale = 1;
+  if (corrMax >= 0.95) {
+    push("الارتباط", false, `ارتباط شبه تام مع مركز مفتوح (${corrMax.toFixed(2)}) → رفض: نفس المخاطرة مرتين`);
+  } else if (corrCount >= 2) {
+    push("الارتباط", false, `${corrCount} مراكز مفتوحة بنفس الاتجاه ومرتبطة (${corrMax.toFixed(2)}) → رفض: المخاطرة متراكمة`);
+  } else if (corrMax >= r.corrThreshold) {
+    sizeScale = 0.5;
+    push("الارتباط", true, `مرتبط بمركز مفتوح (${corrMax.toFixed(2)}) → نصف الحجم`);
+  } else {
+    push("الارتباط", true, `أعلى ارتباط مع مركز مفتوح = ${corrMax.toFixed(2)}`);
+  }
 
   const streak = agentState.memory?.streak || 0;
   push("سلسلة الخسائر", streak < 3, streak >= 3 ? `${streak} خسائر متتالية → استراحة` : "سليم");
 
   const failed = checks.filter((c) => !c.pass);
-  if (failed.length) return { approved: false, sizeQuote: 0, checks, reason: failed.map((c) => c.detail).join(" · ") };
+  if (failed.length) return { approved: false, sizeQuote: 0, checks, reason: failed.map((c) => `${c.name}: ${c.detail}`).join(" · ") };
 
   // position sizing from the risk budget
   const riskAmount = (agentEquity * r.perTradePct) / 100;
@@ -4239,8 +4346,41 @@ export function checkEntry({
     checks.push({ name: "الحجم", pass: false, detail: `الحجم المحسوب ${notional.toFixed(2)}$ صغير بزاف` });
     return { approved: false, sizeQuote: 0, checks, reason: "الحجم صغير بزاف بعد حدود المخاطرة" };
   }
-  checks.push({ name: "الحجم", pass: true, detail: `مخاطرة ${riskAmount.toFixed(2)}$ → مركز ${notional.toFixed(2)}$` });
-  return { approved: true, sizeQuote: notional, riskAmount, checks, reason: "كل الحدود محترمة" };
+  const scaled = notional * sizeScale;
+  if (!(scaled >= 1)) {
+    checks.push({ name: "الحجم", pass: false, detail: `الحجم بعد تعديل الارتباط ${scaled.toFixed(2)}$ صغير بزاف` });
+    return { approved: false, sizeQuote: 0, checks, reason: "الحجم صغير بزاف بعد تعديل الارتباط" };
+  }
+  checks.push({ name: "الحجم", pass: true, detail: `مخاطرة ${riskAmount.toFixed(2)}$ → مركز ${scaled.toFixed(2)}$${sizeScale < 1 ? " (نصف الحجم بسبب الارتباط)" : ""}` });
+  return { approved: true, sizeQuote: scaled, sizeScale, riskAmount, checks, reason: "كل الحدود محترمة" };
+}
+
+// Returns { max, count }: the strongest same-direction correlation with an open
+// position, and how many open positions share that correlation.
+export function correlationProfile(signal, openPositions, returnsBySymbol) {
+  const mine = returnsBySymbol?.[signal.sym];
+  if (!mine?.length) return { max: 0, count: 0 };
+  let max = 0, count = 0;
+  for (const p of openPositions) {
+    if (p.sym === signal.sym) continue;
+    const other = returnsBySymbol?.[p.sym];
+    if (!other?.length) continue;
+    const n = Math.min(mine.length, other.length, 96);
+    const a = mine.slice(-n), b = other.slice(-n);
+    let num = 0, da = 0, db = 0;
+    const ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n;
+    for (let i = 0; i < n; i++) {
+      num += (a[i] - ma) * (b[i] - mb);
+      da += (a[i] - ma) ** 2;
+      db += (b[i] - mb) ** 2;
+    }
+    const corr = da && db ? num / Math.sqrt(da * db) : 0;
+    const sameWay = p.side === signal.side ? 1 : -1;
+    const signed = corr * sameWay;
+    if (signed > 0.5) count += 1;
+    if (signed > max) max = signed;
+  }
+  return { max: Math.max(0, max), count };
 }
 
 export function correlationWithOpen(signal, openPositions, returnsBySymbol) {
@@ -4268,7 +4408,8 @@ export function correlationWithOpen(signal, openPositions, returnsBySymbol) {
 }
 ~~~
 
-## `src/store.js` (74 سطر)
+
+## `src/store.js` (75 سطر)
 
 ~~~js
 // ===== store.js — persistence =====
@@ -4347,245 +4488,8 @@ export function importState(text) {
 }
 ~~~
 
-## `src/styles.css` (233 سطر)
 
-~~~css
-:root {
-  --bg: #06080b;
-  --bg2: #0b0f14;
-  --panel: #0e141b;
-  --panel2: #121a23;
-  --line: #1d2836;
-  --line2: #273545;
-  --txt: #e6edf5;
-  --dim: #8b9bb0;
-  --dim2: #5d6d80;
-  --green: #22c55e;
-  --green-dim: #14532d;
-  --red: #ef4444;
-  --red-dim: #4c1d1d;
-  --amber: #f59e0b;
-  --blue: #38bdf8;
-  --violet: #a78bfa;
-  --radius: 14px;
-}
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-html, body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--txt);
-  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
-  -webkit-text-size-adjust: 100%;
-}
-
-body { padding-bottom: 148px; }
-@media (min-width: 900px) { body { padding-bottom: 24px; } }
-
-.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; direction: ltr; unicode-bidi: embed; }
-.green { color: var(--green); }
-.red { color: var(--red); }
-.amber { color: var(--amber); }
-.dim { color: var(--dim); }
-.dim2 { color: var(--dim2); }
-.small { font-size: 12.5px; }
-.tiny { font-size: 11.5px; }
-.bold { font-weight: 700; }
-.center { text-align: center; }
-.nowrap { white-space: nowrap; }
-
-/* ---------- shell ---------- */
-header.top {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, rgba(8,11,15,.97), rgba(8,11,15,.82));
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-.brand { display: flex; flex-direction: column; line-height: 1.15; }
-.brand b { font-size: 15px; letter-spacing: .06em; }
-.brand span { font-size: 11px; color: var(--dim2); letter-spacing: .04em; }
-.brand-mark {
-  width: 30px; height: 30px; border-radius: 9px;
-  background: radial-gradient(circle at 30% 25%, #1b3a2c, #0a1512 70%);
-  border: 1px solid #1f4a37;
-  display: grid; place-items: center; color: var(--green); font-weight: 800; font-size: 13px;
-}
-.spacer { flex: 1; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 9px; border-radius: 999px; font-size: 11.5px;
-  border: 1px solid var(--line2); background: var(--panel); color: var(--dim);
-  white-space: nowrap;
-}
-.pill.paper { color: var(--green); border-color: #1c4634; background: #0a1712; }
-.pill.warn { color: var(--amber); border-color: #4a3413; background: #1a1206; }
-.pill.bad { color: var(--red); border-color: #4a1f1f; background: #180b0b; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-.dot.off { background: var(--dim2); box-shadow: none; }
-.dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-
-main { max-width: 1180px; margin: 0 auto; padding: 14px; }
-@media (min-width: 900px) { main { padding: 20px 24px; } }
-
-/* ---------- nav ---------- */
-nav.tabs {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: rgba(8,11,15,.97);
-  border-top: 1px solid var(--line);
-  backdrop-filter: blur(10px);
-  scrollbar-width: none;
-}
-nav.tabs::-webkit-scrollbar { display: none; }
-nav.tabs button {
-  min-width: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 6px 8px; border: 0; border-radius: 10px;
-  background: transparent; color: var(--dim2); font-size: 10.5px; font-family: inherit;
-  cursor: pointer;
-}
-nav.tabs button .ic { font-size: 15px; line-height: 1; }
-nav.tabs button.on { color: var(--txt); background: #101821; }
-@media (min-width: 900px) {
-  nav.tabs { position: sticky; top: 52px; bottom: auto; display: flex; overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 6px 24px; max-width: 1180px; margin: 0 auto; }
-  nav.tabs button { flex: 0 0 auto; min-width: 62px; }
-  nav.tabs button { flex-direction: row; gap: 7px; font-size: 13px; padding: 8px 12px; }
-  body { padding-bottom: 24px; }
-}
-
-/* ---------- cards ---------- */
-.grid { display: grid; gap: 10px; }
-.g2 { grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 620px) {
-  .g2 { grid-template-columns: 1fr; }
-  main { padding: 10px; }
-  .card { padding: 11px; }
-}
-.g3 { grid-template-columns: repeat(2, 1fr); }
-.g4 { grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 700px) {
-  .g3 { grid-template-columns: repeat(3, 1fr); }
-  .g4 { grid-template-columns: repeat(4, 1fr); }
-}
-.g4 { grid-template-columns: repeat(2, 1fr); }
-
-.card {
-  background: linear-gradient(180deg, var(--panel), var(--panel2));
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 13px;
-}
-.card h3 { margin: 0 0 10px; font-size: 13px; color: var(--dim); font-weight: 600; letter-spacing: .02em; }
-.kpi .label { font-size: 11.5px; color: var(--dim2); margin-bottom: 3px; }
-.kpi .value { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.kpi .sub { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
-@media (max-width: 420px) { .kpi .value { font-size: 17px; } }
-
-.row { display: flex; align-items: center; gap: 8px; }
-.between { justify-content: space-between; }
-.wrap { flex-wrap: wrap; }
-.stack { display: flex; flex-direction: column; gap: 8px; }
-.sep { height: 1px; background: var(--line); margin: 10px 0; }
-
-/* ---------- hands ---------- */
-.hands-wrap { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; align-items: center; }
-@media (max-width: 560px) { .hands-wrap { gap: 2px; } }
-.hand { width: 100%; height: auto; display: block; touch-action: manipulation; }
-.finger { cursor: pointer; transition: filter .15s; }
-.finger:hover { filter: brightness(1.25); }
-.finger-label { font-size: 9.5px; font-weight: 700; fill: #cfd9e6; pointer-events: none; direction: ltr; unicode-bidi: isolate; }
-.hand-caption { text-align: center; font-size: 10.5px; color: var(--dim2); margin-top: -2px; }
-
-/* ---------- tables ---------- */
-.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--line); }
-.tablewrap::after { content: ""; }
-.scroll-hint { font-size: 11px; color: var(--dim2); margin: 6px 2px 0; }
-table.wide { min-width: 720px; }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-.chips button { flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: #0b1219; color: var(--dim); font-family: inherit; font-size: 12px; }
-.chips button.on { color: #b7f3cd; border-color: #1d5137; background: #0a1712; }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-th, td { padding: 8px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
-th { background: #0b1219; color: var(--dim); font-weight: 600; font-size: 11.5px; position: sticky; top: 0; }
-tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #0d151d; }
-td.wrapcell { white-space: normal; min-width: 190px; }
-
-/* ---------- misc ---------- */
-.tag {
-  display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11px;
-  background: #131c26; border: 1px solid var(--line2); color: var(--dim);
-}
-.tag.long { color: var(--green); border-color: #1c4634; background: #0a1712; }
-.tag.short { color: var(--red); border-color: #4a1f1f; background: #180b0b; }
-.tag.spread { color: var(--violet); border-color: #3b2d5e; background: #130f1d; }
-.tag.ok { color: var(--green); }
-.tag.no { color: var(--red); }
-
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 9px 14px; border-radius: 11px; border: 1px solid var(--line2);
-  background: #131c26; color: var(--txt); font-family: inherit; font-size: 13px;
-  cursor: pointer;
-}
-.btn:active { transform: scale(.98); }
-.btn.primary { background: #0f2a1c; border-color: #1d5137; color: #b7f3cd; }
-.btn.danger { background: #2a0f0f; border-color: #5b2222; color: #ffc9c9; }
-.btn.ghost { background: transparent; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
-
-input[type=number], input[type=text], select {
-  background: #0a1118; color: var(--txt); border: 1px solid var(--line2);
-  border-radius: 9px; padding: 8px 10px; font-family: inherit; font-size: 13px; width: 100%;
-}
-label.field { display: block; font-size: 11.5px; color: var(--dim); margin-bottom: 4px; }
-.hint { font-size: 11.5px; color: var(--dim2); margin-top: 4px; }
-
-.log { display: flex; flex-direction: column; gap: 6px; max-height: 380px; overflow-y: auto; }
-.log .item { display: flex; gap: 8px; padding: 7px 9px; border-radius: 10px; background: #0b1219; border: 1px solid var(--line); font-size: 12.5px; }
-.log .item .t { color: var(--dim2); font-size: 11px; white-space: nowrap; }
-.log .item.ok { border-color: #17402c; }
-.log .item.no { border-color: #3f1d1d; }
-
-.chart { width: 100%; height: 150px; display: block; }
-.chart.tall { height: 190px; }
-
-.bar { height: 7px; border-radius: 4px; background: #16202b; overflow: hidden; }
-.bar > i { display: block; height: 100%; border-radius: 4px; }
-
-.agent-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.agent-badge {
-  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  font-weight: 800; font-size: 13px; background: #101a24; border: 1px solid var(--line2);
-}
-.doc h4 { margin: 16px 0 6px; font-size: 13.5px; color: #cfe0f0; }
-.doc p, .doc li { font-size: 13px; color: #b6c4d4; }
-.doc ul { padding-inline-start: 18px; margin: 6px 0; }
-.doc code { background: #101821; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 12px; direction: ltr; display: inline-block; }
-.warnbox { border: 1px solid #4a3413; background: #171004; color: #f2d9a8; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; }
-.okbox { border: 1px solid #17402c; background: #08130d; color: #b7f3cd; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; }
-.errbox { border: 1px solid #4a1f1f; background: #160a0a; color: #ffc9c9; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; }
-
-details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #0b1219; }
-details summary { cursor: pointer; font-size: 12.5px; color: var(--dim); }
-details[open] summary { margin-bottom: 6px; color: var(--txt); }
-
-.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-~~~
-
-## `src/ui.js` (288 سطر)
+## `src/ui.js` (313 سطر)
 
 ~~~js
 // ===== ui.js (part 1) — shell, the two hands, home page =====
@@ -4637,6 +4541,24 @@ export function agentColor(snap) {
 }
 
 const STATUS_TXT = { "#22c55e": "نشط", "#ef4444": "خسارة", "#f59e0b": "تحليل", "#4a5b6d": "متوقف" };
+
+const OUTCOME_LABEL = {
+  opened: ["تنفذت", "ok"],
+  order: ["أمر محدود", "warn"],
+  rejected: ["مرفوضة", "no"],
+  expired: ["انتهت", "no"],
+  canceled: ["تلغت", "no"],
+  legacy: ["نسخة قديمة", "warn"],
+};
+
+function outcomeLine(d) {
+  if (d.marker && d.kind === "conflict-resolved") return `<span class="tag">ملاحظة توافق</span>`;
+  if (d.kind === "order-expired") return `<span class="tag no">أمر انتهى</span> <span class="dim tiny">${esc(d.text)}</span>`;
+  if (!d.outcome) return "";
+  const [label, cls] = OUTCOME_LABEL[d.outcome] || [d.outcome, ""];
+  return `<div class="tiny" style="margin-top:2px"><span class="tag ${cls}">${label}</span> <span class="dim">${esc(d.outcomeText || "")}</span></div>`;
+}
+
 
 // ---------- the two robotic hands ----------
 // Five agents per hand: four fingers plus a thumb. No mirror transform anywhere,
@@ -4794,7 +4716,7 @@ function positionsCard(v) {
   return `
   <div class="card">
     <h3>المراكز المفتوحة (${v.positions.length})</h3>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="wide">
       <thead><tr><th>الوكيل</th><th>العملة</th><th>الاتجاه</th><th>الدخول</th><th>السعر</th><th>الحجم</th><th>الوقف</th><th>الهدف</th><th>عائم</th><th>من</th></tr></thead>
       <tbody>
       ${v.positions.map((p) => `
@@ -4812,6 +4734,7 @@ function positionsCard(v) {
         </tr>`).join("")}
       </tbody>
     </table></div>
+    <div class="scroll-hint">← اسحب الجدول أفقيا باش تشوف الوقف والهدف</div>
   </div>`;
 }
 
@@ -4823,11 +4746,16 @@ function decisionsCard(v, n = 8) {
     <div class="sep"></div>
     <div class="log">
       ${list.length ? list.map((d) => `
-        <div class="item ${d.accepted ? "ok" : "no"}">
-          <span class="t">${d.t ? hhmm(d.t) : "—"}</span>
-          <span class="tag ${d.side}">${d.side === "long" ? "شراء" : d.side === "short" ? "بيع" : "فرق"}</span>
-          <span class="bold tiny">${esc(AGENT_BY_ID[d.agentId]?.code || d.agentId)}</span>
-          <span class="dim tiny">${esc(d.text)}</span>
+        <div class="item ${d.outcome === "opened" || (d.accepted === true && !d.outcome) ? "ok" : d.accepted === false || d.outcome === "rejected" || d.outcome === "expired" ? "no" : ""}">
+          <div style="flex:1">
+            <div class="row wrap" style="gap:6px">
+              <span class="t">${d.t ? hhmm(d.t) : "—"}</span>
+              ${d.side ? `<span class="tag ${d.side}">${d.side === "long" ? "شراء" : d.side === "short" ? "بيع" : "فرق"}</span>` : ""}
+              <span class="bold tiny">${esc(AGENT_BY_ID[d.agentId]?.code || d.agentId || "—")}</span>
+              <span class="dim tiny">${esc(d.text)}</span>
+            </div>
+            ${outcomeLine(d)}
+          </div>
         </div>`).join("") : `<div class="item"><span class="dim">العقل المركزي ما استقبلش إشارات بعد.</span></div>`}
     </div>
   </div>`;
@@ -4878,7 +4806,8 @@ export function pageHome(v) {
 }
 ~~~
 
-## `src/util.js` (114 سطر)
+
+## `src/util.js` (115 سطر)
 
 ~~~js
 // ===== util.js — small helpers shared by every module =====
@@ -4995,989 +4924,4 @@ export function hashStr(s) {
   }
   return (h >>> 0).toString(36);
 }
-~~~
-
-## `tests/dom.test.mjs` (123 سطر)
-
-~~~js
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { JSDOM } from "jsdom";
-
-// A real browser-like run of the built page: the bundle boots, fetches (faked)
-// market data, replays candles, renders the dashboard. This is what catches a
-// runtime error that a module import test cannot see.
-
-const INTERVAL_MS = 15 * 60 * 1000;
-
-function lcg(seed) {
-  let s = seed >>> 0;
-  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-}
-
-function candles(seed, start, drift) {
-  const rnd = lcg(seed);
-  const end = Math.floor(Date.now() / INTERVAL_MS) * INTERVAL_MS - INTERVAL_MS;
-  const out = [];
-  let p = start;
-  for (let i = 0; i < 300; i++) {
-    const o = p;
-    p = p * (1 + drift + (rnd() - 0.5) * 0.008);
-    out.push({ t: end - (299 - i) * INTERVAL_MS, o, h: Math.max(o, p) * 1.002, l: Math.min(o, p) * 0.998, c: p, v: 100 + rnd() * 900 });
-  }
-  return out;
-}
-
-const BASES = ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "AVAX", "LINK", "DOT", "LTC", "TON"];
-const SERIES = {};
-BASES.forEach((b, i) => { SERIES[b + "-USDT"] = candles(101 + i * 7, 50 + i * 30, i % 2 ? 0.0006 : -0.0003); });
-
-function okxKlines(instId) {
-  const rows = SERIES[instId] || SERIES["BTC-USDT"];
-  return {
-    code: "0",
-    data: rows.slice(-300).map((c) => [String(c.t), String(c.o), String(c.h), String(c.l), String(c.c), String(c.v), "1", "1", "1"]).reverse(),
-  };
-}
-
-function fakeFetch(url) {
-  const u = String(url);
-  const json = (obj) => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(obj)), json: () => Promise.resolve(obj) });
-  if (u.includes("/market/candles")) {
-    const inst = new URL(u).searchParams.get("instId");
-    return json(okxKlines(inst));
-  }
-  if (u.includes("/market/tickers")) {
-    return json({
-      code: "0",
-      data: Object.entries(SERIES).map(([inst, rows]) => {
-        const last = rows[rows.length - 1].c;
-        return { instId: inst, last: String(last), bidPx: String(last * 0.9999), askPx: String(last * 1.0001), volCcy24h: "1000", ts: String(Date.now()) };
-      }),
-    });
-  }
-  if (u.includes("/market/books")) {
-    const inst = new URL(u).searchParams.get("instId");
-    const px = (SERIES[inst] || SERIES["BTC-USDT"]).at(-1).c;
-    const mk = (d) => Array.from({ length: 20 }, (_, i) => [String(px * (1 + d * 0.0002 * (i + 1))), "2", "0", "3"]);
-    return json({ code: "0", data: [{ asks: mk(1), bids: mk(-1), ts: String(Date.now()) }] });
-  }
-  if (u.includes("funding-rate")) return json({ code: "0", data: [{ fundingRate: "-0.00008" }] });
-  if (u.includes("long-short-account-ratio")) return json({ code: "0", data: [["1", "1.32"]] });
-  if (u.includes("alternative.me")) return json({ data: [{ value: "22", value_classification: "Fear", timestamp: String(Math.floor(Date.now() / 1000)) }] });
-  return Promise.reject(new Error("unexpected url " + u));
-}
-
-test("the built page boots in a browser-like DOM and renders the dashboard", async () => {
-  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
-  const errors = [];
-  const dom = new JSDOM(html, {
-    runScripts: "dangerously",
-    url: "https://ysnzarrikh-sys.github.io/neural-trader-x/",
-    pretendToBeVisual: true,
-    beforeParse(window) {
-      window.fetch = (url) => fakeFetch(url);
-      window.confirm = () => true;
-      window.alert = () => {};
-      window.HTMLCanvasElement.prototype.getContext = () => null;
-      window.addEventListener("error", (e) => errors.push(String(e.message || e.error)));
-    },
-  });
-  const { window } = dom;
-  window.addEventListener("unhandledrejection", (e) => errors.push("rejection: " + String(e.reason)));
-
-  // give the engine time to fetch, replay and render
-  await new Promise((r) => setTimeout(r, 2500));
-  const doc = window.document;
-  try {
-  const text = doc.body.textContent || "";
-
-  assert.ok(doc.querySelector("header.top"), "header rendered");
-  assert.ok(text.includes("NEURAL TRADER X"), "brand visible");
-  assert.ok(text.includes("PAPER"), "paper mode badge");
-  assert.ok(doc.querySelectorAll("nav.tabs button").length >= 8, "all tabs rendered");
-  assert.ok(doc.querySelectorAll("[data-agent]").length >= 10, "ten agents on the hands");
-  assert.ok(text.includes("إجمالي رأس المال"), "totals rendered");
-  assert.ok(/شمعة معالجة/.test(text) || /شمعة/.test(text), "engine stats rendered");
-
-  // the engine really did work: state was persisted with processed candles
-  const raw = window.localStorage.getItem("ntx.state.v2");
-  assert.ok(raw, "state saved to localStorage");
-  const state = JSON.parse(raw);
-  assert.ok(state.engine.processed > 0, "candles processed: " + state.engine.processed);
-  const trades = Object.values(state.agents).reduce((a, ag) => a + ag.trades.length, 0);
-  assert.ok(trades > 0, "paper trades were produced: " + trades);
-
-  // switch to every tab: each page must render without throwing
-  for (const tab of ["agents", "scanner", "trades", "analytics", "risk", "learning", "docs", "settings", "home"]) {
-    const btn = doc.querySelector(`nav.tabs button[data-tab="${tab}"]`);
-    assert.ok(btn, "tab button " + tab);
-    btn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 60));
-    assert.ok((doc.body.textContent || "").length > 500, "page " + tab + " rendered content");
-  }
-
-  assert.deepEqual(errors, [], "no runtime errors: " + errors.join(" | "));
-  } finally {
-    window.close();
-  }
-});
-~~~
-
-## `tests/mkreport.mjs` (18 سطر)
-
-~~~js
-import { readFile, writeFile } from "node:fs/promises";
-
-const tap = await readFile("/tmp/tap.txt", "utf8");
-const tests = [];
-for (const line of tap.split("\n")) {
-  const m = line.match(/^(ok|not ok)\s+\d+\s+-\s+(.*)$/);
-  if (m) tests.push({ ok: m[1] === "ok", name: m[2].trim() });
-}
-const passed = tests.filter((t) => t.ok).length;
-const report = {
-  total: tests.length,
-  passed,
-  failed: tests.length - passed,
-  when: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC",
-  tests,
-};
-await writeFile("tests/report.json", JSON.stringify(report, null, 1));
-console.log(`report: ${passed}/${tests.length} passing`);
-~~~
-
-## `tests/review.test.mjs` (269 سطر)
-
-~~~js
-import test from "node:test";
-import assert from "node:assert/strict";
-
-import { orchestrate, ACCEPT_THRESHOLD, MAX_COST_RATIO, MIN_STRENGTH } from "../src/orchestrator.js";
-import { DEFAULT_RISK } from "../src/risk.js";
-import { Engine, freshState, LIMIT_AGENTS, ORDER_TTL_CANDLES } from "../src/engine.js";
-import { SYMBOLS, INTERVAL_MS } from "../src/market.js";
-import { AGENTS } from "../src/agents.js";
-import { computeAllocation, allocateEvenly } from "../src/allocation.js";
-
-function lcg(seed) {
-  let s = seed >>> 0;
-  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-}
-
-function gen({ n = 300, seed = 1, drift = 0.0004, vol = 0.005, start = 100 }) {
-  const rnd = lcg(seed);
-  const out = [];
-  let price = start;
-  const end = Math.floor(Date.now() / INTERVAL_MS) * INTERVAL_MS - INTERVAL_MS;
-  for (let i = 0; i < n; i++) {
-    const t = end - (n - 1 - i) * INTERVAL_MS;
-    const o = price;
-    const c = Math.max(0.0001, o * (1 + (rnd() - 0.5) * 2 * vol + drift));
-    out.push({ t, o, h: Math.max(o, c) * (1 + rnd() * vol * 0.6), l: Math.min(o, c) * (1 - rnd() * vol * 0.6), c, v: 100 + rnd() * 900 });
-    price = c;
-  }
-  return out;
-}
-
-function history(seed = 7) {
-  const h = {};
-  SYMBOLS.forEach((s, i) => {
-    h[s.sym] = gen({ seed: seed + i * 13, drift: i % 2 ? 0.0005 : -0.0002, vol: 0.004 + i * 0.0004, start: 10 + i * 40 });
-  });
-  return h;
-}
-
-// F&G history: a fixed past, and a "today" value the test can move around.
-function makeFx(hist, { todayFng = 18, spread = 1.004 } = {}) {
-  const now = Date.now();
-  const fngHistory = {};
-  for (let d = 1; d <= 40; d++) fngHistory[Math.floor(now / 86400000) - d] = 40 + (d % 7);
-  return {
-    probeSources: async () => ({ at: now, primary: "okx", sources: { okx: { ok: true }, coinbase: { ok: true } } }),
-    fetchHistory: async (id, symbols) => ({ candles: Object.fromEntries(symbols.map((s) => [s.sym, hist[s.sym]])), errors: {} }),
-    fetchTickers: async (id, symbols) => Object.fromEntries(symbols.map((s) => {
-      const last = hist[s.sym].at(-1).c;
-      return [s.sym, { last, bid: last * 0.9999, ask: last * 1.0001, volQuote24: 40_000_000, ts: now }];
-    })),
-    fetchDepth: async (id, sym) => {
-      const px = hist[sym].at(-1).c;
-      return {
-        bids: Array.from({ length: 20 }, (_, i) => [px * (1 - 0.0002 * (i + 1)), 1.5]),
-        asks: Array.from({ length: 20 }, (_, i) => [px * (1 + 0.0002 * (i + 1)), 1.5]),
-      };
-    },
-    fetchCrossPrices: async (symbols) => {
-      const out = {};
-      for (const s of symbols) {
-        const px = hist[s.sym].at(-1).c;
-        out[s.sym] = { okx: { bid: px, ask: px * 1.0001 }, coinbase: { bid: px * spread, ask: px * spread * 1.0002 } };
-      }
-      return out;
-    },
-    fetchSentiment: async () => ({
-      at: now,
-      fng: { value: todayFng, label: "Fear", ts: now },
-      fngHistory,
-      funding: { BTC: -0.00012, ETH: 0.0003 },
-      fundingHistory: {
-        BTC: Array.from({ length: 40 }, (_, i) => ({ t: now - (40 - i) * 8 * 3600000, rate: -0.0001 + i * 0.000002 })),
-        ETH: Array.from({ length: 40 }, (_, i) => ({ t: now - (40 - i) * 8 * 3600000, rate: 0.0002 })),
-      },
-      longShort: { BTC: 1.35, ETH: 0.9 },
-      errors: [],
-    }),
-  };
-}
-
-function memStorage() {
-  let data = null;
-  return { load: () => (data ? JSON.parse(data) : null), save: (s) => { data = JSON.stringify(s); }, clear: () => { data = null; }, raw: () => data };
-}
-
-const fingerprint = (v) => v.trades.map((t) => `${t.agentId}|${t.sym}|${t.side}|${t.entryTime}|${t.pnl.toFixed(6)}`).join("\n");
-
-// ---------- 1. no look-ahead in the sentiment agent ----------
-test("changing today's Fear & Greed does not change the replay of past candles", async () => {
-  const hist = history(41);
-  const a = await new Engine({ storage: memStorage(), fetchers: makeFx(hist, { todayFng: 10 }) }).boot();
-  const b = await new Engine({ storage: memStorage(), fetchers: makeFx(hist, { todayFng: 88 }) }).boot();
-  assert.equal(fingerprint(a), fingerprint(b), "today's reading must not leak into historical decisions");
-  assert.ok(a.trades.length > 0, "the replay still trades");
-});
-
-test("the sentiment agent reads a point-in-time value, not today's", async () => {
-  const hist = history(43);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist, { todayFng: 88 }) });
-  await engine.boot();
-  const sym = "BTC/USDT";
-  const idx = engine.candles[sym].length - 1;
-  const ctx = engine.makeCtx(sym, idx, false);
-  const today = Math.floor(Date.now() / 86400000);
-  assert.notEqual(ctx.market.fngValue, 88, "historical context must not carry today's value");
-  assert.ok(ctx.market.fngValue === undefined || ctx.market.fngValue !== 88);
-  assert.ok(engine.sentiment.fngHistory[today - 1] != null, "history is available for older days");
-});
-
-test("volume used for historical candles is the trailing volume, not today's 24h", async () => {
-  const hist = history(47);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  await engine.boot();
-  const sym = "BTC/USDT";
-  const arr = engine.candles[sym];
-  const i = arr.length - 40;
-  const trailing = engine.volQuoteAt(sym, i);
-  const today = engine.volQuote(sym);
-  assert.ok(trailing > 0);
-  assert.notEqual(trailing, today, "trailing volume at an old candle must differ from the current 24h figure");
-});
-
-// ---------- 2. cost and strength gates ----------
-test("a signal whose fees eat the move is rejected even when the score is high", () => {
-  const { accepted, decisions } = orchestrate({
-    candidates: [{
-      agentId: "scalping_ai",
-      signal: { sym: "BTC/USDT", side: "long", strength: 0.9, entry: 100, stop: 99.99, target: 100.1, reason: "", agentId: "scalping_ai" },
-      agentSnapshot: { trades: 40, pf: 2, winRate: 60 }, volQuote: 8e7, corrWithOpen: 0,
-    }],
-    regime: "trend", settings: { risk: DEFAULT_RISK }, openPositions: [], now: 1, cooldowns: {},
-  });
-  assert.equal(accepted.length, 0);
-  assert.ok(decisions.some((d) => /التكلفة/.test(d.text)), JSON.stringify(decisions[0]?.text));
-  assert.ok(MAX_COST_RATIO < 0.5);
-});
-
-test("a signal below the minimum strength is rejected", () => {
-  const { accepted, decisions } = orchestrate({
-    candidates: [{
-      agentId: "trend_master",
-      signal: { sym: "BTC/USDT", side: "long", strength: 0.05, entry: 100, stop: 98, target: 106, reason: "", agentId: "trend_master" },
-      agentSnapshot: { trades: 40, pf: 2, winRate: 60 }, volQuote: 8e7, corrWithOpen: 0,
-    }],
-    regime: "trend", settings: { risk: DEFAULT_RISK }, openPositions: [], now: 1, cooldowns: {},
-  });
-  assert.equal(accepted.length, 0);
-  assert.ok(decisions.some((d) => /قوة الإشارة/.test(d.text)));
-  assert.ok(MIN_STRENGTH >= 0.3);
-});
-
-test("the acceptance threshold is at least 0.6", () => {
-  assert.ok(ACCEPT_THRESHOLD >= 0.6);
-});
-
-// ---------- 3. reallocation counter ----------
-test("reallocation counts closed candles, not symbol-candle steps", async () => {
-  const hist = history(53);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  await engine.boot();
-  const st = engine.state.engine;
-  assert.ok(st.candlesSeen > 0);
-  assert.ok(st.candlesSeen < st.processed, "processed counts every symbol, candlesSeen counts timestamps");
-  const ratio = st.processed / st.candlesSeen;
-  assert.ok(ratio > 5, "roughly one step per symbol per candle, got ratio " + ratio.toFixed(1));
-});
-
-test("the allocation shown is the real capital each agent holds", async () => {
-  const hist = history(59);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  const v = await engine.boot();
-  const fromAlloc = Object.values(v.allocation.current).reduce((a, b) => a + b, 0);
-  const fromAgents = Object.values(v.agents).reduce((a, s) => a + s.capitalBase, 0);
-  assert.ok(Math.abs(fromAlloc - fromAgents) < 1e-6, `${fromAlloc} vs ${fromAgents}`);
-  assert.ok(Math.abs(fromAlloc - v.totals.capital) < 1e-6);
-});
-
-// ---------- 4. arbitrage runs live ----------
-test("the arbitrage agent is evaluated on live prices and can produce a signal", async () => {
-  const hist = history(61);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist, { spread: 1.01 }) });
-  await engine.boot();
-  engine.evaluateLive(Date.now());
-  const st = engine.state.stats.agentStats.arbitrage || {};
-  assert.ok((st.signals || 0) >= 10, "arbitrage must look at every symbol on live prices, got " + st.signals);
-  assert.ok((st.accepted || 0) >= 1, "a 1% cross-venue spread must be accepted");
-});
-
-// ---------- 5. limit orders ----------
-test("a limit order fills only when price reaches it, and expires otherwise", async () => {
-  const hist = history(67);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  await engine.boot();
-  assert.ok(LIMIT_AGENTS.has("mean_reversion") && LIMIT_AGENTS.has("breakout_ai"));
-  const sym = "BTC/USDT";
-  const px = engine.prices[sym];
-  const signal = {
-    sym, side: "long", entry: px, stop: px * 0.97, target: px * 1.06,
-    reason: "اختبار", strength: 0.8, kind: "trade", agentId: "mean_reversion",
-  };
-  const placed = engine.placeLimitOrder({ agentId: "mean_reversion", signal, sizeQuote: 4, now: Date.now(), mode: "replay", regime: "range" });
-  assert.equal(placed.ok, true);
-  const order = placed.order;
-  assert.ok(order.price < px, "a buy limit must sit below the market");
-  assert.equal(order.expiresAt - order.createdAt, ORDER_TTL_CANDLES * INTERVAL_MS);
-  // price never reaches it: nothing fills
-  engine.checkOrders(sym, { t: Date.now(), o: px, h: px * 1.001, l: px * 0.999, c: px }, Date.now());
-  assert.equal(order.status, "open");
-  // price trades through it: filled
-  engine.checkOrders(sym, { t: Date.now(), o: px, h: px, l: order.price * 0.999, c: px * 0.99 }, Date.now());
-  assert.equal(order.status, "filled");
-  assert.ok(order.fillPrice > 0);
-});
-
-test("an untouched limit order expires after its window", async () => {
-  const hist = history(69);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  await engine.boot();
-  const sym = "ETH/USDT";
-  const px = engine.prices[sym];
-  const signal = { sym, side: "long", entry: px, stop: px * 0.97, target: px * 1.06, reason: "اختبار", strength: 0.8, kind: "trade", agentId: "breakout_ai" };
-  const placed = engine.placeLimitOrder({ agentId: "breakout_ai", signal, sizeQuote: 4, now: Date.now(), mode: "replay", regime: "range" });
-  assert.equal(placed.ok, true);
-  const later = placed.order.expiresAt + 1000;
-  engine.checkOrders(sym, { t: later, o: px, h: px, l: px, c: px }, later);
-  assert.equal(placed.order.status, "expired");
-});
-
-test("cancelling an order stops it from filling", async () => {
-  const hist = history(71);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  await engine.boot();
-  const open = (engine.state.orders || []).find((o) => o.status === "open");
-  if (!open) return; // nothing resting in this sample: nothing to cancel
-  const res = engine.cancelOrder(open.id);
-  assert.equal(res.ok, true);
-  assert.equal(open.status, "canceled");
-});
-
-// ---------- 6. market scanner ----------
-test("the scanner marks symbols eligible or explains why not", async () => {
-  const hist = history(73);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(hist) });
-  const v = await engine.boot();
-  assert.equal(v.scanner.length, v.engineStats.universe.length);
-  for (const row of v.scanner) {
-    assert.ok(row.sym && row.price > 0);
-    if (row.eligible) assert.equal(row.reasons.length, 0);
-    else assert.ok(row.reasons.length > 0, row.sym + " must say why it is excluded");
-  }
-  assert.ok(v.scanner.some((r) => r.eligible), "at least one tradable symbol");
-});
-
-// ---------- 7. every agent declares its live requirement ----------
-test("only the arbitrage agent is live-only, and it is flagged", () => {
-  const live = AGENTS.filter((a) => a.needsLive).map((a) => a.id);
-  assert.deepEqual(live, ["arbitrage"]);
-});
-
-// ---------- 8. allocation maths still holds with no phantom reserve ----------
-test("allocation never invents money that is not in the accounts", () => {
-  const snaps = {
-    trend_master: { trades: 40, score: 3.2, pf: 2.1, maxDD: 2 },
-    scalping_ai: { trades: 40, score: -1.4, pf: 0.6, maxDD: 12 },
-  };
-  const { allocation } = computeAllocation({ snapshots: snaps, current: allocateEvenly(Object.keys(snaps), 20), totalCapital: 20, now: 1 });
-  const total = Object.values(allocation).reduce((a, b) => a + b, 0);
-  assert.ok(Math.abs(total - 20) < 1e-6, "allocation must sum to the real capital, got " + total);
-});
-~~~
-
-## `tests/smoke.test.mjs` (34 سطر)
-
-~~~js
-import test from "node:test";
-import assert from "node:assert/strict";
-
-// Every UI module must at least import cleanly: this catches syntax errors and
-// accidental top-level DOM access before the app is ever deployed.
-test("every module imports without touching the DOM at load time", async () => {
-  const mods = ["util", "indicators", "market", "agents", "orchestrator", "risk", "portfolio", "execution", "allocation", "learning", "backtest", "engine", "store", "charts", "ui", "pages", "pages2", "render", "app"];
-  for (const m of mods) {
-    if (m === "app") continue; // app.js starts the engine, only valid inside a browser
-    const mod = await import(`../src/${m}.js`);
-    assert.ok(mod, m + " failed to import");
-  }
-});
-
-test("the hand SVG renders five agents per hand with the right codes", async () => {
-  const { handSVG } = await import("../src/ui.js");
-  const { AGENTS } = await import("../src/agents.js");
-  const snaps = Object.fromEntries(AGENTS.map((a) => [a.id, { trades: 1, netPnl: 0.2, openPositions: 0, halted: false }]));
-  const left = handSVG("left", snaps, null);
-  const right = handSVG("right", snaps, null);
-  for (const code of ["L1", "L2", "L3", "L4", "L5"]) assert.ok(left.includes(">" + code + "<"), "left missing " + code);
-  for (const code of ["R1", "R2", "R3", "R4", "R5"]) assert.ok(right.includes(">" + code + "<"), "right missing " + code);
-  assert.ok((left.match(/data-agent=/g) || []).length === 5);
-});
-
-test("store round-trips a state through export and import", async () => {
-  const { exportState, importState } = await import("../src/store.js");
-  const { freshState } = await import("../src/engine.js");
-  const s = freshState();
-  const text = exportState(s);
-  const back = importState(text);
-  assert.equal(Object.keys(back.agents).length, 10);
-  assert.throws(() => importState("{\"nope\":1}"));
-});
-~~~
-
-## `tests/suite.test.mjs` (516 سطر)
-
-~~~js
-import test from "node:test";
-import assert from "node:assert/strict";
-
-import { sma, ema, rsi, bollinger, atr, donchian, zscore, computeSeries } from "../src/indicators.js";
-import { estimateFill, openPosition, closePosition, checkStops, updateTrailing } from "../src/execution.js";
-import { createAgentState, agentEquity, agentSnapshot, maxDrawdown, realizedStats } from "../src/portfolio.js";
-import { clampRisk, checkEntry, HARD_CAPS, DEFAULT_RISK, createRiskState, correlationWithOpen } from "../src/risk.js";
-import { orchestrate, scoreSignal, ACCEPT_THRESHOLD } from "../src/orchestrator.js";
-import { runBacktest, walkForward, experimentalGate } from "../src/backtest.js";
-import { computeAllocation, allocateEvenly } from "../src/allocation.js";
-import { agentLearning } from "../src/learning.js";
-import { Engine, freshState, defaultSettings } from "../src/engine.js";
-import { AGENTS } from "../src/agents.js";
-import { INTERVAL_MS, SYMBOLS } from "../src/market.js";
-
-// ---------- helpers ----------
-function lcg(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function genCandles({ n = 300, seed = 1, drift = 0.0004, vol = 0.005, start = 100, endT }) {
-  const rnd = lcg(seed);
-  const out = [];
-  let price = start;
-  const end = endT ?? Math.floor(Date.now() / INTERVAL_MS) * INTERVAL_MS - INTERVAL_MS;
-  for (let i = 0; i < n; i++) {
-    const t = end - (n - 1 - i) * INTERVAL_MS;
-    const o = price;
-    const shock = (rnd() - 0.5) * 2 * vol + drift;
-    const c = Math.max(0.0001, o * (1 + shock));
-    const h = Math.max(o, c) * (1 + rnd() * vol * 0.6);
-    const l = Math.min(o, c) * (1 - rnd() * vol * 0.6);
-    const v = 100 + rnd() * 900;
-    out.push({ t, o, h, l, c, v });
-    price = c;
-  }
-  return out;
-}
-
-function makeHistory(seed = 7) {
-  const h = {};
-  SYMBOLS.forEach((s, i) => {
-    h[s.sym] = genCandles({ seed: seed + i * 13, drift: i % 2 ? 0.0005 : -0.0002, vol: 0.004 + i * 0.0004, start: 10 + i * 40 });
-  });
-  return h;
-}
-
-function makeFx(history) {
-  return {
-    probeSources: async () => ({ at: Date.now(), primary: "okx", sources: { okx: { ok: true }, coinbase: { ok: true }, binance: { ok: false, error: "blocked" } } }),
-    fetchHistory: async (id, symbols) => ({
-      candles: Object.fromEntries(symbols.map((s) => [s.sym, history[s.sym]])),
-      errors: {},
-    }),
-    fetchTickers: async (id, symbols) =>
-      Object.fromEntries(symbols.map((s) => {
-        const last = history[s.sym].at(-1).c;
-        return [s.sym, { last, bid: last * 0.9999, ask: last * 1.0001, volQuote24: 40_000_000, ts: Date.now() }];
-      })),
-    fetchDepth: async (id, sym) => {
-      const px = history[sym].at(-1).c;
-      return {
-        bids: Array.from({ length: 20 }, (_, i) => [px * (1 - 0.0002 * (i + 1)), 1.5]),
-        asks: Array.from({ length: 20 }, (_, i) => [px * (1 + 0.0002 * (i + 1)), 1.5]),
-      };
-    },
-    fetchCrossPrices: async (symbols) => {
-      const out = {};
-      for (const s of symbols) {
-        const px = history[s.sym].at(-1).c;
-        out[s.sym] = { okx: { bid: px, ask: px * 1.0001 }, coinbase: { bid: px * 1.004, ask: px * 1.0042 } };
-      }
-      return out;
-    },
-    fetchSentiment: async () => ({
-      at: Date.now(),
-      fng: { value: 18, label: "Fear", ts: Date.now() },
-      funding: { BTC: -0.00012, ETH: 0.0003 },
-      longShort: { BTC: 1.35, ETH: 0.9 },
-      errors: [],
-    }),
-  };
-}
-
-function memStorage() {
-  let data = null;
-  return {
-    load: () => (data ? JSON.parse(data) : null),
-    save: (s) => { data = JSON.stringify(s); return { bytes: data.length, kind: "memory" }; },
-    clear: () => { data = null; },
-    raw: () => data,
-  };
-}
-
-// ---------- indicators ----------
-test("sma matches a hand calculation", () => {
-  const out = sma([1, 2, 3, 4, 5], 3);
-  assert.equal(out[0], null);
-  assert.equal(out[2], 2);
-  assert.equal(out[4], 4);
-});
-
-test("ema seeds from the SMA and stays between the extremes", () => {
-  const values = Array.from({ length: 50 }, (_, i) => 100 + i);
-  const e = ema(values, 10);
-  assert.equal(e[8], null);
-  assert.ok(Math.abs(e[9] - 104.5) < 1e-9);
-  assert.ok(e[49] > e[40] && e[49] < 149);
-});
-
-test("rsi is bounded, and a monotonic rise pins it near 100", () => {
-  const up = Array.from({ length: 40 }, (_, i) => 100 + i);
-  const r = rsi(up, 14);
-  assert.ok(r[39] > 99 && r[39] <= 100);
-  const noisy = genCandles({ n: 80, seed: 3 }).map((c) => c.c);
-  const rn = rsi(noisy, 14);
-  for (const v of rn.slice(15)) assert.ok(v >= 0 && v <= 100);
-});
-
-test("bollinger bands bracket the mid line and %B is finite", () => {
-  const values = genCandles({ n: 60, seed: 11 }).map((c) => c.c);
-  const bb = bollinger(values, 20, 2);
-  for (let i = 25; i < values.length; i++) {
-    assert.ok(bb.upper[i] > bb.mid[i] && bb.lower[i] < bb.mid[i]);
-    assert.ok(Number.isFinite(bb.percentB[i]));
-  }
-});
-
-test("atr and donchian are positive and ordered", () => {
-  const candles = genCandles({ n: 80, seed: 5 });
-  const a = atr(candles, 14);
-  assert.ok(a[20] > 0);
-  const d = donchian(candles, 20);
-  assert.ok(d.upper[30] >= d.lower[30]);
-  assert.ok(d.upper[30] >= Math.max(...candles.slice(11, 31).map((c) => c.h)) - 1e-9);
-});
-
-test("volume z-score flags an outlier candle", () => {
-  const candles = genCandles({ n: 60, seed: 9 });
-  candles[55].v = 50_000;
-  const z = zscore(candles.map((c) => c.v), 20);
-  assert.ok(z[55] > 5);
-});
-
-test("computeSeries returns every series aligned to the candles", () => {
-  const candles = genCandles({ n: 260, seed: 2 });
-  const s = computeSeries(candles);
-  for (const key of ["ema9", "ema13", "ema21", "ema34", "ema50", "ema200", "rsi14", "macdHist", "atr"]) {
-    assert.equal(s[key].length, candles.length, key + " length");
-  }
-  assert.ok(s.ema200[259] != null && s.atr[259] > 0);
-});
-
-// ---------- execution ----------
-test("book fill is worse than the top of book for a large order", () => {
-  const depth = { asks: [[100, 0.1], [100.5, 0.5], [101, 2]], bids: [[99.9, 1], [99.5, 5]] };
-  const small = estimateFill(depth, "long", 5);
-  const big = estimateFill(depth, "long", 150);
-  assert.ok(small.bookUsed && big.bookUsed);
-  assert.ok(big.slipBps > small.slipBps, "a bigger order must slip more");
-  assert.ok(big.price > 100 && big.price <= 101);
-});
-
-test("model slippage is used when no book is available", () => {
-  const est = estimateFill(null, "long", 100, 6);
-  assert.equal(est.bookUsed, false);
-  assert.equal(est.slipBps, 6);
-});
-
-test("openPosition refuses money the agent does not have", () => {
-  const as = createAgentState("trend_master", 10);
-  const r = openPosition({
-    agentState: as,
-    signal: { sym: "BTC/USDT", side: "long", entry: 100, stop: 99, target: 103, reason: "t", strength: 0.6 },
-    sizeQuote: 50, refPrice: 100, depth: null, now: 1, mode: "replay",
-  });
-  assert.equal(r.ok, false);
-  assert.equal(as.positions.length, 0);
-});
-
-test("long round trip accounting: fees are subtracted exactly once per side", () => {
-  const as = createAgentState("trend_master", 100);
-  // a deep book at the exact prices isolates the fee accounting from slippage
-  const open = openPosition({
-    agentState: as,
-    signal: { sym: "BTC/USDT", side: "long", entry: 100, stop: 95, target: 110, reason: "t", strength: 0.6 },
-    sizeQuote: 40, refPrice: 100, depth: { asks: [[100, 1e6]], bids: [[100, 1e6]] }, now: 0, mode: "replay", feeBps: 10,
-  });
-  assert.ok(open.ok);
-  assert.ok(Math.abs(as.cash - (100 - 40 - 0.04)) < 1e-9);
-  const trade = closePosition({ agentState: as, pos: open.position, refPrice: 110, depth: { asks: [[110, 1e6]], bids: [[110, 1e6]] }, now: 1, exitReason: "الهدف", feeBps: 10 });
-  // gross 10% of 40 = 4, minus 0.04 entry fee and 0.04 exit fee
-  assert.ok(Math.abs(trade.pnl - (4 - 0.08)) < 1e-6, "pnl " + trade.pnl);
-  assert.ok(Math.abs(agentEquity(as, {}) - (100 + 3.92)) < 1e-6);
-});
-
-test("short round trip accounting mirrors the long side", () => {
-  const as = createAgentState("trend_master", 100);
-  const open = openPosition({
-    agentState: as,
-    signal: { sym: "BTC/USDT", side: "short", entry: 100, stop: 105, target: 90, reason: "t", strength: 0.6 },
-    sizeQuote: 40, refPrice: 100, depth: { asks: [[100, 1e6]], bids: [[100, 1e6]] }, now: 0, mode: "replay", feeBps: 10,
-  });
-  const eqAtOpen = agentEquity(as, { "BTC/USDT": 100 });
-  assert.ok(Math.abs(eqAtOpen - 99.96) < 1e-9, "only the fee is lost at entry");
-  const trade = closePosition({ agentState: as, pos: open.position, refPrice: 90, depth: { asks: [[90, 1e6]], bids: [[90, 1e6]] }, now: 1, exitReason: "الهدف", feeBps: 10 });
-  assert.ok(Math.abs(trade.pnl - (4 - 0.08)) < 1e-6);
-});
-
-test("stops win the tie when a candle contains both stop and target", () => {
-  const pos = { side: "long", stop: 95, target: 110, kind: "trade" };
-  const hit = checkStops(pos, { h: 115, l: 90, c: 100 });
-  assert.equal(hit.hit, "stop");
-});
-
-test("trailing stop only moves in the trade's favour", () => {
-  const pos = { side: "long", entryPrice: 100, stop: 95, target: 130, kind: "trade", trailStop: null };
-  updateTrailing(pos, { c: 108, h: 108, l: 107 }, 2);
-  const first = pos.stop;
-  assert.ok(first > 95);
-  updateTrailing(pos, { c: 103, h: 103, l: 102 }, 2);
-  assert.equal(pos.stop, first, "a pullback must not loosen the stop");
-});
-
-// ---------- risk ----------
-test("risk settings are clamped to the hard caps", () => {
-  const r = clampRisk({ perTradePct: 90, dailyLossPct: 50, maxDrawdownPct: 99, maxOpenTotal: 500 });
-  assert.equal(r.perTradePct, HARD_CAPS.perTradePct);
-  assert.equal(r.dailyLossPct, HARD_CAPS.dailyLossPct);
-  assert.equal(r.maxDrawdownPct, HARD_CAPS.maxDrawdownPct);
-  assert.equal(r.maxOpenTotal, HARD_CAPS.maxOpenTotal);
-});
-
-test("position size follows the per-trade risk budget", () => {
-  const as = createAgentState("trend_master", 10);
-  const settings = { ...defaultSettings(), risk: clampRisk(DEFAULT_RISK) };
-  const res = checkEntry({
-    settings, risk: createRiskState(100, 0), signal: { sym: "BTC/USDT", side: "long", entry: 100, stop: 99, target: 103, reason: "", strength: 0.8, agentId: "trend_master" },
-    agentState: as, agentEquity: 10, prices: {}, openPositions: [], corrWithOpen: 0,
-    lastCandleTime: Date.now() - 60000, now: Date.now(), returnsBySymbol: {},
-  });
-  assert.equal(res.approved, true);
-  // 0.5% of 10 = $0.05 risk over a $1 stop distance → 0.05 units → $5 notional
-  assert.ok(Math.abs(res.sizeQuote - 5) < 0.001, "size " + res.sizeQuote);
-});
-
-test("the risk engine blocks entries on stale data", () => {
-  const as = createAgentState("trend_master", 10);
-  const settings = { ...defaultSettings(), risk: clampRisk(DEFAULT_RISK) };
-  const res = checkEntry({
-    settings, risk: createRiskState(100, 0), signal: { sym: "BTC/USDT", side: "long", entry: 100, stop: 99, target: 103, reason: "", strength: 0.8 },
-    agentState: as, agentEquity: 10, prices: {}, openPositions: [], corrWithOpen: 0,
-    lastCandleTime: Date.now() - 10 * INTERVAL_MS, now: Date.now(), returnsBySymbol: {},
-  });
-  assert.equal(res.approved, false);
-  assert.match(res.reason, /الداتا واقفة/);
-});
-
-test("the emergency stop blocks every entry", () => {
-  const as = createAgentState("trend_master", 10);
-  const settings = { ...defaultSettings(), emergencyStop: true, risk: clampRisk(DEFAULT_RISK) };
-  const res = checkEntry({
-    settings, risk: createRiskState(100, 0), signal: { sym: "BTC/USDT", side: "long", entry: 100, stop: 99, target: 103, reason: "", strength: 0.9 },
-    agentState: as, agentEquity: 10, prices: {}, openPositions: [], corrWithOpen: 0,
-    lastCandleTime: Date.now(), now: Date.now(), returnsBySymbol: {},
-  });
-  assert.equal(res.approved, false);
-});
-
-test("correlation with an open position is measured, not assumed", () => {
-  const n = 60;
-  const a = Array.from({ length: n }, (_, i) => Math.sin(i / 3) * 0.01);
-  const b = a.map((x) => x * 0.9 + 0.0001);
-  const corr = correlationWithOpen({ sym: "ETH/USDT", side: "long" }, [{ sym: "BTC/USDT", side: "long" }], { "ETH/USDT": a, "BTC/USDT": b });
-  assert.ok(corr > 0.9);
-  const opposite = correlationWithOpen({ sym: "ETH/USDT", side: "short" }, [{ sym: "BTC/USDT", side: "long" }], { "ETH/USDT": a, "BTC/USDT": b });
-  assert.ok(opposite < 0.1, "opposite sides are not a correlated risk");
-});
-
-// ---------- orchestrator ----------
-test("conflicting signals on one symbol are both rejected when the gap is small", () => {
-  const base = { sym: "BTC/USDT", strength: 0.7, entry: 100, stop: 98, target: 106, reason: "" };
-  const { accepted, decisions } = orchestrate({
-    candidates: [
-      { agentId: "trend_master", signal: { ...base, side: "long" }, agentSnapshot: null, volQuote: 5e7, corrWithOpen: 0 },
-      { agentId: "mean_reversion", signal: { ...base, side: "short" }, agentSnapshot: null, volQuote: 5e7, corrWithOpen: 0 },
-    ],
-    regime: "trend", settings: { risk: DEFAULT_RISK }, openPositions: [], now: 1, cooldowns: {},
-  });
-  assert.equal(accepted.length, 0);
-  assert.ok(decisions.some((d) => d.kind === "conflict"));
-});
-
-test("a weak signal is rejected with a readable reason", () => {
-  const { accepted, decisions } = orchestrate({
-    candidates: [{
-      agentId: "scalping_ai",
-      signal: { sym: "BTC/USDT", side: "long", strength: 0.05, entry: 100, stop: 99.99, target: 100.02, reason: "", agentId: "scalping_ai" },
-      agentSnapshot: null, volQuote: 2e6, corrWithOpen: 0.1,
-    }],
-    regime: "chop", settings: { risk: DEFAULT_RISK }, openPositions: [], now: 1, cooldowns: {},
-  });
-  assert.equal(accepted.length, 0);
-  assert.ok(/تحت العتبة|قوة الإشارة|التكلفة/.test(decisions[0].text), decisions[0].text);
-});
-
-test("a strong, liquid, well-fitted signal is accepted", () => {
-  const { accepted } = orchestrate({
-    candidates: [{
-      agentId: "trend_master",
-      signal: { sym: "BTC/USDT", side: "long", strength: 0.95, entry: 100, stop: 98.5, target: 106, reason: "", agentId: "trend_master" },
-      agentSnapshot: { trades: 30, pf: 2.1, winRate: 60 }, volQuote: 8e7, corrWithOpen: 0,
-    }],
-    regime: "trend", settings: { risk: DEFAULT_RISK }, openPositions: [], now: 1, cooldowns: {},
-  });
-  assert.equal(accepted.length, 1);
-  assert.ok(accepted[0].score >= ACCEPT_THRESHOLD);
-});
-
-test("duplicate positions for the same agent and symbol are blocked", () => {
-  const as = createAgentState("trend_master", 10);
-  as.positions.push({ id: "p1", sym: "BTC/USDT", side: "long", kind: "trade", qty: 0.01, notional: 1, entryPrice: 100, stop: 99, target: 103, agentId: "trend_master" });
-  const res = checkEntry({
-    settings: { ...defaultSettings(), risk: clampRisk(DEFAULT_RISK) }, risk: createRiskState(100, 0),
-    signal: { sym: "BTC/USDT", side: "long", entry: 100, stop: 99, target: 103, reason: "", strength: 0.9 },
-    agentState: as, agentEquity: 10, prices: {}, openPositions: as.positions, corrWithOpen: 0,
-    lastCandleTime: Date.now(), now: Date.now(), returnsBySymbol: {},
-  });
-  assert.equal(res.approved, false);
-});
-
-// ---------- backtest ----------
-test("a trend strategy makes money on a clean uptrend, before costs eat it", () => {
-  const rnd = lcg(21);
-  const candles = [];
-  let p = 100;
-  const end = Math.floor(Date.now() / INTERVAL_MS) * INTERVAL_MS;
-  for (let i = 0; i < 300; i++) {
-    const o = p;
-    p = p * (1 + 0.0012 + (rnd() - 0.5) * 0.002);
-    candles.push({ t: end - (299 - i) * INTERVAL_MS, o, h: Math.max(o, p) * 1.001, l: Math.min(o, p) * 0.999, c: p, v: 500 });
-  }
-  const strat = (i, s) => {
-    if (i < 50) return null;
-    const atr = s.atr[i];
-    if (!atr) return null;
-    if (s.ema9[i] > s.ema21[i] && s.ema21[i] > s.ema50[i]) return { side: "long", stop: candles[i].c - 2 * atr, target: candles[i].c + 4 * atr };
-    return null;
-  };
-  const r = runBacktest(candles, strat);
-  assert.ok(r.count > 0, "expected at least one trade");
-  assert.ok(r.netPct > 0, "clean uptrend should be profitable, got " + r.netPct);
-});
-
-test("walk-forward splits the sample and reports both halves", () => {
-  const candles = genCandles({ n: 300, seed: 4 });
-  const wf = walkForward(candles, (i, s) => (i > 60 && s.ema9[i] > s.ema21[i] ? { side: "long", stop: candles[i].c * 0.98, target: candles[i].c * 1.04 } : null));
-  assert.ok(wf.inSample.count >= 0 && wf.outOfSample.count >= 0);
-  assert.ok(wf.splitAt > candles[0].t && wf.splitAt < candles.at(-1).t);
-});
-
-test("the experimental gate refuses to pass on random noise", () => {
-  const candles = genCandles({ n: 300, seed: 77, drift: 0, vol: 0.006 });
-  const gate = experimentalGate(candles);
-  assert.equal(typeof gate.pass, "boolean");
-  assert.ok(gate.trades >= 0);
-  assert.ok(gate.pf >= 0);
-});
-
-// ---------- allocation & learning ----------
-test("allocation does nothing without enough trades", () => {
-  const snaps = {
-    trend_master: { trades: 3, score: 2, pf: 1.2, maxDD: 1 },
-    scalping_ai: { trades: 2, score: 0, pf: 0.9, maxDD: 3 },
-  };
-  const { changes, note } = computeAllocation({ snapshots: snaps, current: allocateEvenly(Object.keys(snaps), 20), totalCapital: 20, now: 1 });
-  assert.equal(changes.length, 0);
-  assert.match(note, /ما كاينش توزيع جديد/);
-});
-
-test("allocation moves capital from the weakest to the strongest agent", () => {
-  const snaps = {
-    trend_master: { trades: 40, score: 3.2, pf: 2.1, maxDD: 2 },
-    scalping_ai: { trades: 40, score: -1.4, pf: 0.6, maxDD: 12 },
-  };
-  const { changes, allocation } = computeAllocation({ snapshots: snaps, current: allocateEvenly(Object.keys(snaps), 20), totalCapital: 20, now: 1 });
-  assert.equal(changes.length, 1);
-  assert.equal(changes[0].from, "scalping_ai");
-  assert.equal(changes[0].to, "trend_master");
-  assert.ok(allocation.trend_master > allocation.scalping_ai);
-});
-
-test("learning flags degradation only with enough trades", () => {
-  const as = createAgentState("trend_master", 10);
-  for (let i = 0; i < 40; i++) {
-    as.trades.push({ pnl: i < 25 ? 0.1 : -0.1, fees: 0.01, durationMs: 1000, exitTime: i });
-  }
-  const l = agentLearning(as);
-  assert.equal(l.degrading, true);
-  const empty = agentLearning(createAgentState("trend_master", 10));
-  assert.equal(empty.degrading, false);
-  assert.match(empty.note, /ما كاينش داتا/);
-});
-
-test("max drawdown is measured from the running peak", () => {
-  assert.ok(Math.abs(maxDrawdown([100, 120, 90, 95]) - 25) < 1e-9);
-});
-
-test("realized stats compute profit factor from wins and losses", () => {
-  const trades = [
-    { pnl: 2, fees: 0.1, durationMs: 10 }, { pnl: -1, fees: 0.1, durationMs: 10 },
-    { pnl: 1, fees: 0.1, durationMs: 10 }, { pnl: -0.5, fees: 0.1, durationMs: 10 },
-  ];
-  const s = realizedStats(trades);
-  assert.equal(s.trades, 4);
-  assert.equal(s.wins, 2);
-  assert.ok(Math.abs(s.pf - 3 / 1.5) < 1e-9);
-  assert.ok(Math.abs(s.winRate - 50) < 1e-9);
-});
-
-// ---------- engine integration ----------
-test("every agent is wired with its own identity and strategy", () => {
-  assert.equal(AGENTS.length, 10);
-  const codes = new Set(AGENTS.map((a) => a.code));
-  assert.equal(codes.size, 10);
-  for (const a of AGENTS) {
-    assert.ok(a.name && a.nameAr && a.strategyAr, a.id + " metadata");
-    assert.equal(typeof a.analyze, "function");
-  }
-});
-
-test("engine boot replays candles, opens paper trades and persists state", async () => {
-  const history = makeHistory(11);
-  const storage = memStorage();
-  const engine = new Engine({ storage, fetchers: makeFx(history) });
-  const view = await engine.boot();
-  assert.equal(view.mode, "paper");
-  assert.equal(view.source, "okx");
-  assert.ok(view.engineStats.processed > 0, "candles were processed");
-  assert.ok(view.totals.trades > 0, "the replay produced paper trades");
-  assert.ok(view.decisions.length > 0, "decisions were logged");
-  assert.ok(storage.raw(), "state was saved");
-  // money is conserved apart from fees and market moves: equity must be finite and > 0
-  assert.ok(view.totals.equity > 0 && Number.isFinite(view.totals.equity));
-  for (const as of Object.values(view.agents)) {
-    assert.ok(Number.isFinite(as.equity));
-  }
-});
-
-test("a second boot does not replay the same candles twice", async () => {
-  const history = makeHistory(13);
-  const storage = memStorage();
-  const e1 = new Engine({ storage, fetchers: makeFx(history) });
-  const v1 = await e1.boot();
-  const processed1 = v1.engineStats.processed;
-  const trades1 = v1.totals.trades;
-  const e2 = new Engine({ storage, fetchers: makeFx(history) });
-  const v2 = await e2.boot();
-  assert.equal(v2.engineStats.processed, processed1, "no candle may be processed twice");
-  assert.equal(v2.totals.trades, trades1);
-});
-
-test("replay is deterministic: same candles, same trades", async () => {
-  const history = makeHistory(17);
-  const a = await new Engine({ storage: memStorage(), fetchers: makeFx(history) }).boot();
-  const b = await new Engine({ storage: memStorage(), fetchers: makeFx(history) }).boot();
-  const key = (v) => v.trades.map((t) => `${t.agentId}|${t.sym}|${t.side}|${t.entryTime}|${t.pnl.toFixed(6)}`).join("\n");
-  assert.equal(key(a), key(b));
-});
-
-test("a new candle after a boot gap is replayed and logged", async () => {
-  const history = makeHistory(23);
-  const storage = memStorage();
-  const e1 = new Engine({ storage, fetchers: makeFx(history) });
-  await e1.boot();
-  // extend history by three candles to simulate time passing while the app was closed
-  for (const s of SYMBOLS) {
-    const arr = history[s.sym];
-    const last = arr.at(-1);
-    for (let k = 1; k <= 3; k++) {
-      const t = last.t + k * INTERVAL_MS;
-      const o = last.c;
-      const c = o * (1 + (k % 2 ? 0.004 : -0.003));
-      arr.push({ t, o, h: Math.max(o, c) * 1.001, l: Math.min(o, c) * 0.999, c, v: 700 });
-    }
-  }
-  const e2 = new Engine({ storage, fetchers: makeFx(history) });
-  const v2 = await e2.boot();
-  assert.ok(v2.engineStats.processed > e1.state.engine.processed - 1);
-  assert.equal(e2.state.engine.lastCandle["BTC/USDT"], history["BTC/USDT"].at(-1).t);
-});
-
-test("emergency stop halts new entries and is recorded", async () => {
-  const history = makeHistory(29);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(history) });
-  await engine.boot();
-  engine.setEmergencyStop(true, "اختبار");
-  const view = engine.view();
-  assert.equal(view.settings.emergencyStop, true);
-  assert.equal(view.risk.halted, true);
-  assert.ok(view.riskLog.some((r) => r.kind === "halt"));
-});
-
-test("reset rebuilds every portfolio at the requested capital", async () => {
-  const history = makeHistory(31);
-  const engine = new Engine({ storage: memStorage(), fetchers: makeFx(history) });
-  await engine.boot();
-  await engine.reset(25);
-  const view = engine.view();
-  assert.ok(Math.abs(view.totals.capital - 250) < 1e-6);
-  for (const as of Object.values(view.agents)) assert.ok(Math.abs(as.capitalBase - 25) < 1e-6);
-});
 ~~~
