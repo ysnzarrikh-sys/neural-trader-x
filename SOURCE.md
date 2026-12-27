@@ -558,7 +558,7 @@ export function allocateEvenly(agentIds, totalCapital) {
 ~~~
 
 
-## `src/app.js` (72 سطر)
+## `src/app.js` (105 سطر)
 
 ~~~js
 // ===== app.js — boot, timers, visibility =====
@@ -596,8 +596,41 @@ engine.on(() => {
   try { render(engine.view()); } finally { rendering = false; }
 });
 
+// The scheduled runner (GitHub Actions) owns the ledger when it is available:
+// the page then only displays it, so the numbers keep moving with the phone off.
+async function loadScheduledState() {
+  try {
+    const res = await fetch(`data/summary.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const summary = await res.json();
+    const st = await fetch(`data/state.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!st.ok) return null;
+    const state = await st.json();
+    if (!state || !state.agents) return null;
+    return { summary, state };
+  } catch (e) {
+    return null;
+  }
+}
+
 async function start() {
   splash("كنجيب داتا السوق وكندير إعادة تشغيل الشموع…");
+  const scheduled = await loadScheduledState();
+  if (scheduled) {
+    try {
+      const view = await engine.hydrate(scheduled.state);
+      render({ ...view, scheduled: scheduled.summary });
+      setInterval(async () => {
+        try {
+          const again = await loadScheduledState();
+          if (again) render({ ...(await engine.hydrate(again.state)), scheduled: again.summary });
+        } catch (e) { /* keep showing the last known ledger */ }
+      }, 5 * 60 * 1000);
+      return;
+    } catch (e) {
+      // fall through to the local engine rather than showing nothing
+    }
+  }
   try {
     const view = await Promise.race([
       engine.boot(),
@@ -937,7 +970,7 @@ export function drawHeat(canvas, rows) {
 ~~~
 
 
-## `src/engine.js` (1185 سطر)
+## `src/engine.js` (1202 سطر)
 
 ~~~js
 // ===== engine.js — the tick loop that ties everything together =====
@@ -1905,6 +1938,22 @@ export class Engine {
     });
   }
 
+  // Read-only display of the state the scheduled runner wrote. Nothing here trades:
+  // it only fills marks so the numbers on screen are current.
+  async hydrate(state) {
+    this.state = migrate(state);
+    this.sources = { primary: "okx", sources: { okx: { ok: true } } };
+    this.primary = "okx";
+    try {
+      const t = await this.fx.fetchTickers("okx", this.symbols());
+      for (const [k, v] of Object.entries(t || {})) if (v && v.last > 0) this.prices[k] = v.last;
+      this.tickerAt = this.clock();
+    } catch (e) { /* marks stay at entry price; the ledger itself is untouched */ }
+    this.hydrated = true;
+    this.emit();
+    return this.view();
+  }
+
   async adoptState(state) {
     this.state = migrate(state);
     this.candles = {};
@@ -1980,6 +2029,7 @@ export class Engine {
       dataAgeMin: fresh.ageMin,
       dataFresh: fresh.fresh,
       tickerAt: this.tickerAt || null,
+      hydrated: !!this.hydrated,
       sentiment: this.sentiment,
       expGate: this.expGate,
       settings: this.state.settings,
@@ -2021,7 +2071,7 @@ export class Engine {
         liveTicks: this.liveTicks,
         startedAt: this.state.stats.startedAt,
         boots: this.state.stats.boots,
-        candlesLoaded: Object.keys(this.candles).length,
+        candlesLoaded: this.hydrated ? this.symbols().length : Object.keys(this.candles).length,
         universe: this.symbols().map((s) => s.sym),
       },
     };
@@ -4596,7 +4646,7 @@ export function importState(text) {
 ~~~
 
 
-## `src/ui.js` (314 سطر)
+## `src/ui.js` (315 سطر)
 
 ~~~js
 // ===== ui.js (part 1) — shell, the two hands, home page =====
@@ -4729,11 +4779,12 @@ export function statusStrip(v) {
     <div class="row wrap between">
       <div class="row wrap" style="gap:8px">
         <span class="pill paper"><span class="dot"></span> PAPER TRADING</span>
+        ${v.scheduled ? `<span class="pill ok" title="المحرك كيخدم مجدولاً من برا المتصفح">مجدول · ${esc(v.scheduled.status === "failed" ? "آخر تشغيل فشل" : "آخر تشغيل " + hhmm(Date.parse(v.scheduled.updatedAt)))}</span>` : ""}
         <span class="pill"><span class="dot ${fresh ? "" : "warn"}"></span> ${fresh ? "داتا حية" : "داتا واقفة"}</span>
         <span class="pill">المصدر: ${esc(src?.label || v.source || "—")}</span>
         <span class="pill">آخر شمعة: ${v.lastCandleTime ? hhmm(v.lastCandleTime) : "—"}</span>
         ${v.risk?.halted ? `<span class="pill bad">⛔ ${esc(v.risk.haltKind === "daily" ? "توقف يومي" : v.risk.haltKind === "drawdown" ? "توقف تراجع" : "متوقف")}</span>` : ""}
-        ${v.timeframeChange ? `<span class="pill warn" title="الأرقام بدات من جديد على ${esc(v.timeframeChange.to)}">إطار جديد: ${esc(v.timeframeChange.to)} · أرشيف ${v.timeframeChange.archivedTrades} صفقة ${esc(v.timeframeChange.from)}</span>` : ""}
+        ${v.timeframeChange && v.timeframeChange.archivedTrades > 0 ? `<span class="pill warn" title="الأرقام بدات من جديد على ${esc(v.timeframeChange.to)}">إطار جديد: ${esc(v.timeframeChange.to)} · أرشيف ${v.timeframeChange.archivedTrades} صفقة ${esc(v.timeframeChange.from)}</span>` : ""}
       </div>
       <div class="tiny dim">${v.engineStats.processed.toLocaleString("en-US")} شمعة معالجة · ${v.engineStats.candlesLoaded} عملة · ${v.engineStats.liveTicks} تحديث لحظي</div>
     </div>
