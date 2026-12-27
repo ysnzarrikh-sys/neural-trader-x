@@ -127,7 +127,11 @@ nav.tabs button.on { color: var(--txt); background: #101821; }
 .grid { display: grid; gap: 10px; }
 .g2 { grid-template-columns: repeat(2, 1fr); }
 .g3 { grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 700px) { .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } }
+.g4 { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 700px) {
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+}
 .g4 { grid-template-columns: repeat(2, 1fr); }
 
 .card {
@@ -234,7 +238,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
 <div id="app">
   <div style="min-height:100vh;display:grid;place-items:center;color:#8b9bb0;font-size:14px">كنشعل المحرك…</div>
 </div>
-<script>window.__NTX_TESTS__ = {"total":41,"passed":41,"failed":0,"when":"2026-12-27 13:45 UTC","tests":[{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"}]};</script>
+<script>window.__NTX_TESTS__ = {"total":42,"passed":42,"failed":0,"when":"2026-12-27 13:51 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"}]};</script>
 <script>
 (() => {
   // src/market.js
@@ -3196,16 +3200,19 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     return snap.netPnl >= 0 ? "#22c55e" : "#ef4444";
   }
   var STATUS_TXT = { "#22c55e": "\u0646\u0634\u0637", "#ef4444": "\u062E\u0633\u0627\u0631\u0629", "#f59e0b": "\u062A\u062D\u0644\u064A\u0644", "#4a5b6d": "\u0645\u062A\u0648\u0642\u0641" };
-  function fingerShape(x, baseY, w, hgt, color, code, selected, key) {
+  function fingerShape(x, baseY, w, hgt, color, code, selected, key, rotate = 0, pivot = null) {
     const active = selected === key;
+    const tf = rotate ? ` transform="rotate(${rotate} ${pivot[0]} ${pivot[1]})"` : "";
+    const knuckle = `<line x1="${x + 4}" y1="${baseY - hgt * 0.55}" x2="${x + w - 4}" y2="${baseY - hgt * 0.55}" stroke="#22303d" stroke-width="1.4"/>`;
     return `
-  <g class="finger" data-agent="${key}">
-    <rect x="${x}" y="${baseY - hgt}" width="${w}" height="${hgt + 8}" rx="${w / 2}"
-      fill="url(#metal)" stroke="${color}" stroke-width="${active ? 2.6 : 1.4}" opacity="${active ? 1 : 0.95}"/>
-    <rect x="${x + w * 0.22}" y="${baseY - hgt + 6}" width="${w * 0.56}" height="${hgt - 14}" rx="${w * 0.28}"
-      fill="${color}" opacity="0.10"/>
-    <circle cx="${x + w / 2}" cy="${baseY - hgt + 13}" r="3.4" fill="${color}"/>
-    <text class="finger-label" x="${x + w / 2}" y="${baseY - hgt / 2 + 8}" text-anchor="middle">${code}</text>
+  <g class="finger" data-agent="${key}"${tf}>
+    <rect x="${x}" y="${baseY - hgt}" width="${w}" height="${hgt + 10}" rx="${w / 2}"
+      fill="url(#metal)" stroke="${color}" stroke-width="${active ? 2.8 : 1.5}" opacity="${active ? 1 : 0.96}"/>
+    <rect x="${x + w * 0.24}" y="${baseY - hgt + 7}" width="${w * 0.52}" height="${hgt - 18}" rx="${w * 0.26}"
+      fill="${color}" opacity="0.09"/>
+    ${knuckle}
+    <circle cx="${x + w / 2}" cy="${baseY - hgt + 12}" r="3.6" fill="${color}"/>
+    <text class="finger-label" x="${x + w / 2}" y="${baseY - hgt * 0.32}" text-anchor="middle">${code}</text>
   </g>`;
   }
   function handSVG(side, snaps, selected) {
@@ -3213,35 +3220,30 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     const agents = AGENTS.filter((a) => codes.includes(a.code));
     const byCode = Object.fromEntries(agents.map((a) => [a.code, a]));
     const color = (code) => agentColor(snaps[byCode[code]?.id]);
+    const id = (code) => byCode[code]?.id;
     const fingers = [
-      { code: "L2", x: 70, baseY: 126, w: 34, h: 82 },
-      { code: "L3", x: 110, baseY: 126, w: 34, h: 98 },
-      { code: "L4", x: 150, baseY: 126, w: 34, h: 90 },
-      { code: "L5", x: 190, baseY: 126, w: 34, h: 72 }
-    ].map((f) => ({ ...f, code: side === "left" ? f.code.replace("L", "L") : f.code.replace("L", "R") }));
-    const thumbCode = side === "left" ? "L1" : "R1";
-    const flip = side === "right" ? 'transform="scale(-1,1) translate(-300,0)"' : "";
+      { code: codes[1], x: 74, baseY: 128, w: 32, h: 84 },
+      { code: codes[2], x: 112, baseY: 128, w: 32, h: 100 },
+      { code: codes[3], x: 150, baseY: 128, w: 32, h: 92 },
+      { code: codes[4], x: 188, baseY: 128, w: 32, h: 72 }
+    ];
+    const thumbRight = side === "left";
+    const thumb = thumbRight ? { x: 224, baseY: 160, w: 32, h: 66, rot: 34, pivot: [240, 160] } : { x: 44, baseY: 160, w: 32, h: 66, rot: -34, pivot: [60, 160] };
     return `
-  <svg class="hand" viewBox="0 0 300 268" role="img" aria-label="${side === "left" ? "\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0633\u0631\u0649" : "\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0645\u0646\u0649"}">
+  <svg class="hand" viewBox="0 0 300 262" role="img" aria-label="${side === "left" ? "\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0633\u0631\u0649: L1 \u0625\u0644\u0649 L5" : "\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0645\u0646\u0649: R1 \u0625\u0644\u0649 R5"}">
     <defs>
       <linearGradient id="metal-${side}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1a2531"/><stop offset="55%" stop-color="#111a24"/><stop offset="100%" stop-color="#0a1118"/>
+        <stop offset="0%" stop-color="#1b2632"/><stop offset="55%" stop-color="#111a24"/><stop offset="100%" stop-color="#0a1118"/>
       </linearGradient>
     </defs>
-    <g ${flip}>
-      <rect x="56" y="118" width="176" height="100" rx="26" fill="url(#metal-${side})" stroke="#26333f" stroke-width="1.4"/>
-      <rect x="104" y="208" width="80" height="36" rx="12" fill="#0c141c" stroke="#212d39" stroke-width="1.2"/>
-      <rect x="118" y="222" width="52" height="4" rx="2" fill="#1c2836"/>
-      ${fingers.map((f) => fingerShape(f.x, f.baseY, f.w, f.h, color(f.code), f.code, selected, byCode[f.code]?.id)).join("")}
-      <g class="finger" data-agent="${byCode[thumbCode]?.id}">
-        <g transform="rotate(38 58 150)">
-          <rect x="42" y="120" width="32" height="82" rx="16" fill="url(#metal-${side})"
-            stroke="${color(thumbCode)}" stroke-width="${selected === byCode[thumbCode]?.id ? 2.6 : 1.4}"/>
-          <circle cx="58" cy="134" r="3.4" fill="${color(thumbCode)}"/>
-          <text class="finger-label" x="58" y="168" text-anchor="middle">${thumbCode}</text>
-        </g>
-      </g>
-    </g>
+    ${fingerShape(thumb.x, thumb.baseY, thumb.w, thumb.h, color(codes[0]), codes[0], selected, id(codes[0]), thumb.rot, thumb.pivot)}
+    ${fingers.map((f) => fingerShape(f.x, f.baseY, f.w, f.h, color(f.code), f.code, selected, id(f.code))).join("")}
+    <rect x="62" y="122" width="176" height="94" rx="24" fill="url(#metal-${side})" stroke="#26333f" stroke-width="1.5"/>
+    <rect x="74" y="132" width="152" height="8" rx="4" fill="#1a2531"/>
+    <circle cx="150" cy="170" r="15" fill="none" stroke="${color(codes[2])}" stroke-width="1.6" opacity="0.55"/>
+    <circle cx="150" cy="170" r="5" fill="${color(codes[2])}" opacity="0.85"/>
+    <rect x="110" y="210" width="80" height="34" rx="10" fill="#0c141c" stroke="#212d39" stroke-width="1.2"/>
+    <rect x="126" y="224" width="48" height="4" rx="2" fill="#1c2836"/>
   </svg>`;
   }
   function statusStrip(v) {
@@ -3925,8 +3927,8 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   ];
   var esc4 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function shell(v) {
-    const nextCandle = v.lastCandleTime ? v.lastCandleTime + 15 * 6e4 - v.now : null;
-    const mins = nextCandle != null ? Math.max(0, Math.round(nextCandle / 6e4)) : null;
+    const step = 15 * 6e4;
+    const mins = v.lastCandleTime ? Math.max(0, Math.ceil((step - v.now % step) / 6e4)) : null;
     return `
   <header class="top">
     <div class="brand-mark">N</div>
