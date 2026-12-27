@@ -256,7 +256,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
 <div id="app">
   <div style="min-height:100vh;display:grid;place-items:center;color:#8b9bb0;font-size:14px">كنشعل المحرك…</div>
 </div>
-<script>window.__NTX_TESTS__ = {"total":70,"passed":70,"failed":0,"when":"2026-12-27 21:07 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"changing today's Fear & Greed does not change the replay of past candles"},{"ok":true,"name":"the sentiment agent reads a point-in-time value, not today's"},{"ok":true,"name":"volume used for historical candles is the trailing volume, not today's 24h"},{"ok":true,"name":"a signal whose fees eat the move is rejected even when the score is high"},{"ok":true,"name":"a signal below the minimum strength is rejected"},{"ok":true,"name":"the acceptance threshold is at least 0.6"},{"ok":true,"name":"reallocation counts closed candles, not symbol-candle steps"},{"ok":true,"name":"the allocation shown is the real capital each agent holds"},{"ok":true,"name":"the arbitrage agent is evaluated on live prices and can produce a signal"},{"ok":true,"name":"a limit order fills only when price reaches it, and expires otherwise"},{"ok":true,"name":"an untouched limit order expires after its window"},{"ok":true,"name":"cancelling an order stops it from filling"},{"ok":true,"name":"the scanner marks symbols eligible or explains why not"},{"ok":true,"name":"only the arbitrage agent is live-only, and it is flagged"},{"ok":true,"name":"allocation never invents money that is not in the accounts"},{"ok":true,"name":"a legacy saved state without the new collections boots instead of crashing"},{"ok":true,"name":"decision timeframe is 4H and the cost gate rejects 15m-sized costs"},{"ok":true,"name":"the four agents that cannot be backtested are flagged unproven"},{"ok":true,"name":"trend_master uses the fixed rule (stop 3×ATR, target 3R) and never re-tunes itself"},{"ok":true,"name":"a saved 15m candle cursor is dropped when the build decides on 4H"},{"ok":true,"name":"every venue serves the decision bar size, and a 1h venue is aggregated to 4H"},{"ok":true,"name":"a 15m-aligned cursor is reset even if the save already says 4H"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"},{"ok":true,"name":"no accepted signal is left without a recorded outcome"},{"ok":true,"name":"conflict tie-break notes are never counted as accepted signals"},{"ok":true,"name":"a strongly correlated second position is halved, not silently dropped"},{"ok":true,"name":"a third position riding the same correlation is refused with a reason"},{"ok":true,"name":"an expiring limit order writes its outcome onto the decision that created it"},{"ok":true,"name":"the order book keeps open orders when it is trimmed"}]};</script>
+<script>window.__NTX_TESTS__ = {"total":71,"passed":71,"failed":0,"when":"2026-12-27 21:10 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"changing today's Fear & Greed does not change the replay of past candles"},{"ok":true,"name":"the sentiment agent reads a point-in-time value, not today's"},{"ok":true,"name":"volume used for historical candles is the trailing volume, not today's 24h"},{"ok":true,"name":"a signal whose fees eat the move is rejected even when the score is high"},{"ok":true,"name":"a signal below the minimum strength is rejected"},{"ok":true,"name":"the acceptance threshold is at least 0.6"},{"ok":true,"name":"reallocation counts closed candles, not symbol-candle steps"},{"ok":true,"name":"the allocation shown is the real capital each agent holds"},{"ok":true,"name":"the arbitrage agent is evaluated on live prices and can produce a signal"},{"ok":true,"name":"a limit order fills only when price reaches it, and expires otherwise"},{"ok":true,"name":"an untouched limit order expires after its window"},{"ok":true,"name":"cancelling an order stops it from filling"},{"ok":true,"name":"the scanner marks symbols eligible or explains why not"},{"ok":true,"name":"only the arbitrage agent is live-only, and it is flagged"},{"ok":true,"name":"allocation never invents money that is not in the accounts"},{"ok":true,"name":"a legacy saved state without the new collections boots instead of crashing"},{"ok":true,"name":"decision timeframe is 4H and the cost gate rejects 15m-sized costs"},{"ok":true,"name":"the four agents that cannot be backtested are flagged unproven"},{"ok":true,"name":"trend_master uses the fixed rule (stop 3×ATR, target 3R) and never re-tunes itself"},{"ok":true,"name":"a saved 15m candle cursor is dropped when the build decides on 4H"},{"ok":true,"name":"every venue serves the decision bar size, and a 1h venue is aggregated to 4H"},{"ok":true,"name":"a 15m-aligned cursor is reset even if the save already says 4H"},{"ok":true,"name":"switching timeframe archives the 15m ledger and restarts the paper numbers at 100$"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"},{"ok":true,"name":"no accepted signal is left without a recorded outcome"},{"ok":true,"name":"conflict tie-break notes are never counted as accepted signals"},{"ok":true,"name":"a strongly correlated second position is halved, not silently dropped"},{"ok":true,"name":"a third position riding the same correlation is refused with a reason"},{"ok":true,"name":"an expiring limit order writes its outcome onto the decision that created it"},{"ok":true,"name":"the order book keeps open orders when it is trimmed"}]};</script>
 <script>
 (() => {
   // src/market.js
@@ -3337,6 +3337,9 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       return {
         mode: "paper",
         now: this.clock(),
+        timeframe: INTERVAL,
+        timeframeChange: this.state.engine.previousTimeframe ? { from: this.state.engine.previousTimeframe, to: INTERVAL, at: this.state.engine.timeframeChangedAt, archivedTrades: this.state.engine.archiveTrades || 0 } : null,
+        archive: this.state.archive || null,
         source: this.primary,
         sources: this.sources,
         errors: this.fetchErrors,
@@ -3392,6 +3395,30 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       };
     }
   };
+  function archiveLedger(state, timeframe) {
+    const agents = {};
+    let trades = 0, pnl = 0, fees = 0, wins = 0;
+    for (const [id, as] of Object.entries(state.agents || {})) {
+      const list = (as.trades || []).map((t) => ({ ...t }));
+      agents[id] = { cash: as.cash, capitalBase: as.capitalBase, trades: list };
+      for (const t of list) {
+        trades += 1;
+        pnl += Number(t.pnl) || 0;
+        fees += Number(t.fees) || 0;
+        if ((Number(t.pnl) || 0) > 0) wins += 1;
+      }
+    }
+    return {
+      archivedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      timeframe,
+      reason: "decision timeframe changed",
+      totals: { trades, pnl: round(pnl, 4), fees: round(fees, 4), winRate: trades ? round(wins / trades * 100, 1) : 0 },
+      agents,
+      equityCurve: (state.equityCurve || []).slice(-500),
+      decisions: (state.decisions || []).slice(0, 200),
+      orders: state.orders || []
+    };
+  }
   function migrate(state) {
     const fresh = freshState();
     const merged = { ...fresh, ...state, v: STATE_VERSION };
@@ -3408,12 +3435,33 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     merged.engine = { ...fresh.engine, ...state.engine || {} };
     const savedInterval = state.engine && state.engine.interval;
     const cursorOffGrid = Object.values(merged.engine.lastCandle || {}).some((t) => !Number.isFinite(t) || t % INTERVAL_MS !== 0);
-    if (savedInterval !== INTERVAL || cursorOffGrid) {
-      merged.engine.interval = INTERVAL;
-      merged.engine.lastCandle = {};
-      merged.engine.processed = 0;
-      merged.engine.gaps = [];
-      merged.engine.replayCandles = 0;
+    const savedEra = state.ledgerEra;
+    merged.ledgerEra = INTERVAL;
+    if (savedEra !== INTERVAL || cursorOffGrid) {
+      const previous = savedInterval || "15m";
+      const archive = archiveLedger(state, previous);
+      merged.archive = { last: archive, previous: merged.archive && merged.archive.previous || null };
+      merged.agents = {};
+      for (const a of AGENTS) merged.agents[a.id] = createAgentState(a.id, merged.settings.capitalPerAgent);
+      const total = merged.settings.capitalPerAgent * AGENTS.length;
+      merged.risk = createRiskState(total, Date.now());
+      merged.allocation = { current: allocateEvenly(Object.keys(merged.agents), total), lastRun: 0, log: [] };
+      merged.decisions = [];
+      merged.riskLog = [];
+      merged.orders = [];
+      merged.equityCurve = [];
+      merged.stats = { ...fresh.stats, boots: merged.stats.boots || 0, agentStats: {}, archiveNote: `\u062A\u0628\u062F\u064A\u0644 \u0627\u0644\u0625\u0637\u0627\u0631: ${previous} \u2192 ${INTERVAL}` };
+      merged.engine = {
+        ...merged.engine,
+        interval: INTERVAL,
+        lastCandle: {},
+        processed: 0,
+        gaps: [],
+        replayCandles: 0,
+        previousTimeframe: previous,
+        timeframeChangedAt: Date.now(),
+        archiveTrades: archive.totals.trades
+      };
     }
     merged.orders = Array.isArray(state.orders) ? state.orders : [];
     merged.proposals = Array.isArray(state.proposals) ? state.proposals : [];
@@ -3761,6 +3809,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         <span class="pill">\u0627\u0644\u0645\u0635\u062F\u0631: ${esc(src?.label || v.source || "\u2014")}</span>
         <span class="pill">\u0622\u062E\u0631 \u0634\u0645\u0639\u0629: ${v.lastCandleTime ? hhmm(v.lastCandleTime) : "\u2014"}</span>
         ${v.risk?.halted ? `<span class="pill bad">\u26D4 ${esc(v.risk.haltKind === "daily" ? "\u062A\u0648\u0642\u0641 \u064A\u0648\u0645\u064A" : v.risk.haltKind === "drawdown" ? "\u062A\u0648\u0642\u0641 \u062A\u0631\u0627\u062C\u0639" : "\u0645\u062A\u0648\u0642\u0641")}</span>` : ""}
+        ${v.timeframeChange ? `<span class="pill warn" title="\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0628\u062F\u0627\u062A \u0645\u0646 \u062C\u062F\u064A\u062F \u0639\u0644\u0649 ${esc(v.timeframeChange.to)}">\u0625\u0637\u0627\u0631 \u062C\u062F\u064A\u062F: ${esc(v.timeframeChange.to)} \xB7 \u0623\u0631\u0634\u064A\u0641 ${v.timeframeChange.archivedTrades} \u0635\u0641\u0642\u0629 ${esc(v.timeframeChange.from)}</span>` : ""}
       </div>
       <div class="tiny dim">${v.engineStats.processed.toLocaleString("en-US")} \u0634\u0645\u0639\u0629 \u0645\u0639\u0627\u0644\u062C\u0629 \xB7 ${v.engineStats.candlesLoaded} \u0639\u0645\u0644\u0629 \xB7 ${v.engineStats.liveTicks} \u062A\u062D\u062F\u064A\u062B \u0644\u062D\u0638\u064A</div>
     </div>
@@ -4496,9 +4545,11 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       <div class="row wrap" style="gap:8px">
         <button class="btn sm" id="btnExport">\u062A\u0635\u062F\u064A\u0631 \u0646\u0633\u062E\u0629 (JSON)</button>
         <button class="btn sm" id="btnImport">\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0646\u0633\u062E\u0629</button>
+        ${v.timeframeChange || v.archive ? `<button class="btn sm" id="btnArchive">\u062A\u0646\u0632\u064A\u0644 \u0623\u0631\u0634\u064A\u0641 \u0627\u0644\u0625\u0637\u0627\u0631 \u0627\u0644\u0633\u0627\u0628\u0642 (JSON)</button>` : ""}
         <input type="file" id="fileImport" accept="application/json" style="display:none">
       </div>
       <div class="hint">\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0634\u064A: \u0627\u0644\u0645\u062D\u0627\u0641\u0638\u060C \u0627\u0644\u0635\u0641\u0642\u0627\u062A\u060C \u0627\u0644\u0642\u0631\u0627\u0631\u0627\u062A\u060C \u0627\u0644\u0633\u062C\u0644\u0627\u062A. \u0643\u062A\u0642\u062F\u0631 \u062A\u0631\u062C\u0639\u0647\u0627 \u0641\u0623\u064A \u062A\u0644\u064A\u0641\u0648\u0646.</div>
+      ${v.timeframeChange ? `<div class="hint">\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0628\u062F\u0627\u062A \u0645\u0646 \u062C\u062F\u064A\u062F \u0639\u0644\u0649 ${esc3(v.timeframeChange.to)}. \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u0627\u0644\u0642\u062F\u064A\u0645\u0629 (${v.timeframeChange.archivedTrades} \u0635\u0641\u0642\u0629 \u0639\u0644\u0649 ${esc3(v.timeframeChange.from)}) \u0645\u062D\u0641\u0648\u0638\u0629 \u0641\u0627\u0644\u0623\u0631\u0634\u064A\u0641 \u0648\u0645\u0627\u0634\u064A \u0645\u062D\u0633\u0648\u0628\u0629 \u0641\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062D\u064A\u0629.</div>` : ""}
     </div>
   </div>
 
@@ -4739,6 +4790,16 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `neural-trader-x-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
+        return;
+      }
+      if (e.target.closest("#btnArchive")) {
+        const payload = engine.state.archive?.last || { note: "\u0645\u0627 \u0643\u0627\u064A\u0646\u0634 \u0623\u0631\u0634\u064A\u0641" };
+        const blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `ntx-archive-${payload.timeframe || "old"}-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
         return;
