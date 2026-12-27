@@ -47,7 +47,11 @@ store.js       localStorage + تصدير/استيراد
 ## البناء والاختبار
 
 ```bash
-npm i
-node --test tests/suite.test.mjs tests/smoke.test.mjs tests/dom.test.mjs
-node build.mjs   # → dist/index.html (ملف واحد، بلا تبعيات)
+npm i                       # dev-only: esbuild (bundling) + jsdom (browser test)
+node --test tests/suite.test.mjs tests/smoke.test.mjs tests/dom.test.mjs tests/review.test.mjs
+node tests/mkreport.mjs     # → tests/report.json (كيتحط فالصفحة)
+node build.mjs              # → dist/index.html (ملف واحد، بلا تبعيات فالتشغيل)
 ```
+
+المصدر كامل فـ`src/` (16 وحدة ES)، والاختبارات فـ`tests/`. الملف اللي كيتنشر
+`dist/index.html` كيحتوي نفس المصدر غير مجموع فملف واحد بلا minify.

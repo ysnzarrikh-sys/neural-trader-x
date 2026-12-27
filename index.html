@@ -43,7 +43,7 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 
-body { padding-bottom: 78px; }
+body { padding-bottom: 148px; }
 @media (min-width: 900px) { body { padding-bottom: 24px; } }
 
 .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; direction: ltr; unicode-bidi: embed; }
@@ -100,7 +100,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 14px; }
 /* ---------- nav ---------- */
 nav.tabs {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-  display: flex; gap: 2px; overflow-x: auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   background: rgba(8,11,15,.97);
   border-top: 1px solid var(--line);
@@ -109,7 +109,7 @@ nav.tabs {
 }
 nav.tabs::-webkit-scrollbar { display: none; }
 nav.tabs button {
-  flex: 0 0 auto; min-width: 62px;
+  min-width: 0;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 6px 8px; border: 0; border-radius: 10px;
   background: transparent; color: var(--dim2); font-size: 10.5px; font-family: inherit;
@@ -118,7 +118,8 @@ nav.tabs button {
 nav.tabs button .ic { font-size: 15px; line-height: 1; }
 nav.tabs button.on { color: var(--txt); background: #101821; }
 @media (min-width: 900px) {
-  nav.tabs { position: sticky; top: 52px; bottom: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 6px 24px; max-width: 1180px; margin: 0 auto; }
+  nav.tabs { position: sticky; top: 52px; bottom: auto; display: flex; overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 6px 24px; max-width: 1180px; margin: 0 auto; }
+  nav.tabs button { flex: 0 0 auto; min-width: 62px; }
   nav.tabs button { flex-direction: row; gap: 7px; font-size: 13px; padding: 8px 12px; }
   body { padding-bottom: 24px; }
 }
@@ -126,6 +127,11 @@ nav.tabs button.on { color: var(--txt); background: #101821; }
 /* ---------- cards ---------- */
 .grid { display: grid; gap: 10px; }
 .g2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 620px) {
+  .g2 { grid-template-columns: 1fr; }
+  main { padding: 10px; }
+  .card { padding: 11px; }
+}
 .g3 { grid-template-columns: repeat(2, 1fr); }
 .g4 { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 700px) {
@@ -158,11 +164,17 @@ nav.tabs button.on { color: var(--txt); background: #101821; }
 .hand { width: 100%; height: auto; display: block; touch-action: manipulation; }
 .finger { cursor: pointer; transition: filter .15s; }
 .finger:hover { filter: brightness(1.25); }
-.finger-label { font-size: 9px; font-weight: 700; fill: #cfd9e6; pointer-events: none; }
+.finger-label { font-size: 9.5px; font-weight: 700; fill: #cfd9e6; pointer-events: none; direction: ltr; unicode-bidi: isolate; }
 .hand-caption { text-align: center; font-size: 10.5px; color: var(--dim2); margin-top: -2px; }
 
 /* ---------- tables ---------- */
 .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--line); }
+.tablewrap::after { content: ""; }
+.scroll-hint { font-size: 11px; color: var(--dim2); margin: 6px 2px 0; }
+table.wide { min-width: 720px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.chips button { flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: #0b1219; color: var(--dim); font-family: inherit; font-size: 12px; }
+.chips button.on { color: #b7f3cd; border-color: #1d5137; background: #0a1712; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { padding: 8px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
 th { background: #0b1219; color: var(--dim); font-weight: 600; font-size: 11.5px; position: sticky; top: 0; }
@@ -238,7 +250,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
 <div id="app">
   <div style="min-height:100vh;display:grid;place-items:center;color:#8b9bb0;font-size:14px">كنشعل المحرك…</div>
 </div>
-<script>window.__NTX_TESTS__ = {"total":42,"passed":42,"failed":0,"when":"2026-12-27 13:51 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"}]};</script>
+<script>window.__NTX_TESTS__ = {"total":57,"passed":57,"failed":0,"when":"2026-12-27 14:32 UTC","tests":[{"ok":true,"name":"the built page boots in a browser-like DOM and renders the dashboard"},{"ok":true,"name":"changing today's Fear & Greed does not change the replay of past candles"},{"ok":true,"name":"the sentiment agent reads a point-in-time value, not today's"},{"ok":true,"name":"volume used for historical candles is the trailing volume, not today's 24h"},{"ok":true,"name":"a signal whose fees eat the move is rejected even when the score is high"},{"ok":true,"name":"a signal below the minimum strength is rejected"},{"ok":true,"name":"the acceptance threshold is at least 0.6"},{"ok":true,"name":"reallocation counts closed candles, not symbol-candle steps"},{"ok":true,"name":"the allocation shown is the real capital each agent holds"},{"ok":true,"name":"the arbitrage agent is evaluated on live prices and can produce a signal"},{"ok":true,"name":"a limit order fills only when price reaches it, and expires otherwise"},{"ok":true,"name":"an untouched limit order expires after its window"},{"ok":true,"name":"cancelling an order stops it from filling"},{"ok":true,"name":"the scanner marks symbols eligible or explains why not"},{"ok":true,"name":"only the arbitrage agent is live-only, and it is flagged"},{"ok":true,"name":"allocation never invents money that is not in the accounts"},{"ok":true,"name":"every module imports without touching the DOM at load time"},{"ok":true,"name":"the hand SVG renders five agents per hand with the right codes"},{"ok":true,"name":"store round-trips a state through export and import"},{"ok":true,"name":"sma matches a hand calculation"},{"ok":true,"name":"ema seeds from the SMA and stays between the extremes"},{"ok":true,"name":"rsi is bounded, and a monotonic rise pins it near 100"},{"ok":true,"name":"bollinger bands bracket the mid line and %B is finite"},{"ok":true,"name":"atr and donchian are positive and ordered"},{"ok":true,"name":"volume z-score flags an outlier candle"},{"ok":true,"name":"computeSeries returns every series aligned to the candles"},{"ok":true,"name":"book fill is worse than the top of book for a large order"},{"ok":true,"name":"model slippage is used when no book is available"},{"ok":true,"name":"openPosition refuses money the agent does not have"},{"ok":true,"name":"long round trip accounting: fees are subtracted exactly once per side"},{"ok":true,"name":"short round trip accounting mirrors the long side"},{"ok":true,"name":"stops win the tie when a candle contains both stop and target"},{"ok":true,"name":"trailing stop only moves in the trade's favour"},{"ok":true,"name":"risk settings are clamped to the hard caps"},{"ok":true,"name":"position size follows the per-trade risk budget"},{"ok":true,"name":"the risk engine blocks entries on stale data"},{"ok":true,"name":"the emergency stop blocks every entry"},{"ok":true,"name":"correlation with an open position is measured, not assumed"},{"ok":true,"name":"conflicting signals on one symbol are both rejected when the gap is small"},{"ok":true,"name":"a weak signal is rejected with a readable reason"},{"ok":true,"name":"a strong, liquid, well-fitted signal is accepted"},{"ok":true,"name":"duplicate positions for the same agent and symbol are blocked"},{"ok":true,"name":"a trend strategy makes money on a clean uptrend, before costs eat it"},{"ok":true,"name":"walk-forward splits the sample and reports both halves"},{"ok":true,"name":"the experimental gate refuses to pass on random noise"},{"ok":true,"name":"allocation does nothing without enough trades"},{"ok":true,"name":"allocation moves capital from the weakest to the strongest agent"},{"ok":true,"name":"learning flags degradation only with enough trades"},{"ok":true,"name":"max drawdown is measured from the running peak"},{"ok":true,"name":"realized stats compute profit factor from wins and losses"},{"ok":true,"name":"every agent is wired with its own identity and strategy"},{"ok":true,"name":"engine boot replays candles, opens paper trades and persists state"},{"ok":true,"name":"a second boot does not replay the same candles twice"},{"ok":true,"name":"replay is deterministic: same candles, same trades"},{"ok":true,"name":"a new candle after a boot gap is replayed and logged"},{"ok":true,"name":"emergency stop halts new entries and is recorded"},{"ok":true,"name":"reset rebuilds every portfolio at the requested capital"}]};</script>
 <script>
 (() => {
   // src/market.js
@@ -489,11 +501,17 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     return bySym;
   }
   async function fetchSentiment(symbols) {
-    const out = { at: Date.now(), fng: null, funding: {}, longShort: {}, errors: [] };
+    const out = { at: Date.now(), fng: null, fngHistory: {}, funding: {}, fundingHistory: {}, longShort: {}, errors: [] };
     try {
-      const d = await jget("https://api.alternative.me/fng/?limit=1", 8e3);
-      const row = d?.data?.[0];
-      if (row) out.fng = { value: +row.value, label: row.value_classification, ts: +row.timestamp * 1e3 };
+      const d = await jget("https://api.alternative.me/fng/?limit=0", 9e3);
+      const rows = Array.isArray(d?.data) ? d.data : [];
+      for (const row of rows) {
+        const ts = +row.timestamp * 1e3;
+        const v = +row.value;
+        if (!isFinite(ts) || !isFinite(v)) continue;
+        out.fngHistory[Math.floor(ts / 864e5)] = v;
+        if (!out.fng) out.fng = { value: v, label: row.value_classification, ts };
+      }
     } catch (e) {
       out.errors.push("fng");
     }
@@ -507,6 +525,14 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
           out.errors.push("funding:" + base);
         }
         try {
+          const d = await jget(`https://www.okx.com/api/v5/public/funding-rate-history?instId=${base}-USDT-SWAP&limit=100`, 8e3);
+          if (d.code === "0" && Array.isArray(d.data)) {
+            out.fundingHistory[base] = d.data.map((r) => ({ t: +r.fundingTime, rate: +r.fundingRate })).filter((r) => isFinite(r.t) && isFinite(r.rate)).sort((a, b) => a.t - b.t);
+          }
+        } catch (e) {
+          out.errors.push("funding-history:" + base);
+        }
+        try {
           const d = await jget(`https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=${base}&period=5m`, 7e3);
           if (d.code === "0" && d.data?.length) out.longShort[base] = +d.data[0][1];
         } catch (e) {
@@ -515,6 +541,29 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       })
     );
     return out;
+  }
+  function fngAt(sentiment, ts) {
+    const hist = sentiment?.fngHistory;
+    if (!hist || !ts) return null;
+    const day = Math.floor(ts / 864e5);
+    for (let k = 0; k < 8; k++) {
+      const v = hist[day - k];
+      if (isFinite(v)) return v;
+    }
+    return null;
+  }
+  function fundingAt(sentiment, base, ts) {
+    const rows = sentiment?.fundingHistory?.[base];
+    if (!rows?.length || !ts) return null;
+    let lo = 0, hi = rows.length - 1, best = null;
+    while (lo <= hi) {
+      const mid = lo + hi >> 1;
+      if (rows[mid].t <= ts) {
+        best = rows[mid].rate;
+        lo = mid + 1;
+      } else hi = mid - 1;
+    }
+    return best;
   }
 
   // src/util.js
@@ -842,14 +891,14 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const atr2 = atrOf(ctx);
       const rsi7 = s.rsi7[i], atrPct = s.atrPct[i];
       if (!atr2 || rsi7 == null || atrPct == null) return null;
-      if (atrPct < 0.12 || atrPct > 2.5) return null;
+      if (atrPct < 0.06 || atrPct > 3.5) return null;
       const takerFeePct = 0.1;
       const slipPct = 0.04;
       const roundTripCost = (takerFeePct + slipPct) * 2;
       const expectedMovePct = 1.2 * atr2 / c.c * 100;
-      if (expectedMovePct < roundTripCost * 1.8) return null;
-      const long = c.c > prev.h && rsi7 > 52 && rsi7 < 78;
-      const short = c.c < prev.l && rsi7 < 48 && rsi7 > 22;
+      if (expectedMovePct < roundTripCost * 1.35) return null;
+      const long = (c.c > prev.h || c.c > prev.c + 0.3 * atr2) && rsi7 > 50 && rsi7 < 80;
+      const short = (c.c < prev.l || c.c < prev.c - 0.3 * atr2) && rsi7 < 50 && rsi7 > 20;
       if (!long && !short) return null;
       const strength = clamp(0.35 + Math.min(0.35, (expectedMovePct - roundTripCost) / 1.5) + Math.abs(rsi7 - 50) / 200, 0, 1);
       if (long) {
@@ -1083,16 +1132,16 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const atr2 = atrOf(ctx);
       if (!atr2) return null;
       const base = sym.split("/")[0];
-      const fng = market?.fng;
+      const fngValue = market?.fngValue;
       const funding = market?.funding?.[base];
       const ls = market?.longShort?.[base];
-      if (!fng && funding == null) return null;
+      if (fngValue == null && funding == null) return null;
       let score = 0;
       const parts = [];
-      if (fng && isFinite(fng.value)) {
-        const f = clamp((50 - fng.value) / 40, -1, 1);
+      if (fngValue != null && isFinite(fngValue)) {
+        const f = clamp((50 - fngValue) / 40, -1, 1);
         score += f * 0.55;
-        parts.push(`F&G=${fng.value} (${fng.label})`);
+        parts.push(`F&G=${fngValue}`);
       }
       if (funding != null && isFinite(funding)) {
         const f = clamp(-funding / 4e-4, -1, 1);
@@ -1107,7 +1156,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       if (Math.abs(score) < 0.42) return null;
       const ema50 = s.ema50[i];
       if (ema50 == null) return null;
-      if (score > 0 && c.c < ema50 * 0.985 && fng && fng.value < 12) return null;
+      if (score > 0 && c.c < ema50 * 0.985 && fngValue != null && fngValue < 12) return null;
       const strength = clamp(Math.abs(score), 0, 1);
       const txt = `\u062F\u0631\u062C\u0629 \u0627\u0644\u0645\u0639\u0646\u0648\u064A\u0627\u062A ${score.toFixed(2)} \u0645\u0646 ${parts.join("\u060C ")}`;
       if (score > 0) {
@@ -1141,6 +1190,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     nameAr: "\u0645\u0627\u0633\u062D \u0627\u0644\u0641\u0631\u0648\u0642",
     strategyAr: "\u0643\u064A\u0642\u0627\u0631\u0646 \u0646\u0641\u0633 \u0627\u0644\u0623\u0635\u0644 \u0628\u064A\u0646 \u0627\u0644\u0645\u0646\u0635\u0627\u062A\u060C \u0648\u0643\u064A\u062D\u0633\u0628 \u0627\u0644\u0631\u0633\u0648\u0645 \u0648\u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u2014 \u0648\u0643\u064A\u0631\u0641\u0636 \u0625\u0644\u0627 \u0645\u0627 \u0628\u0642\u0627\u0634 \u0631\u0628\u062D \u0635\u0627\u0641\u064A",
     timeframe: "live",
+    needsLive: true,
     analyze(ctx) {
       const { sym, market, live } = ctx;
       if (!live) return null;
@@ -1316,8 +1366,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     cost: 0.1,
     correlation: 0.1
   };
-  var ACCEPT_THRESHOLD = 0.5;
-  var CHOP_THRESHOLD = 0.58;
+  var ACCEPT_THRESHOLD = 0.6;
+  var CHOP_THRESHOLD = 0.66;
+  var MIN_STRENGTH = 0.35;
+  var MAX_COST_RATIO = 0.35;
   function agentPerformance(agentSnapshot2) {
     if (!agentSnapshot2 || !agentSnapshot2.trades) return { score: 0.5, note: "\u0628\u0644\u0627 \u0633\u062C\u0644 \u2192 \u0645\u062D\u0627\u064A\u062F" };
     const { pf, winRate, trades } = agentSnapshot2;
@@ -1418,6 +1470,14 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const cd = cooldowns[`${sig.agentId}:${sig.sym}`];
       if (cd && now < cd) {
         decisions.push({ ...base, accepted: false, text: `\u0627\u0644\u0648\u0643\u064A\u0644 \u0641\u0627\u0633\u062A\u0631\u0627\u062D\u0629 \u0639\u0644\u0649 ${sig.sym} \u062D\u062A\u0649 ${new Date(cd).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.` });
+        continue;
+      }
+      if (sig.strength < MIN_STRENGTH) {
+        decisions.push({ ...base, accepted: false, text: `\u0642\u0648\u0629 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 ${(sig.strength * 100).toFixed(0)}% \u062A\u062D\u062A \u0627\u0644\u062D\u062F \u0627\u0644\u0623\u062F\u0646\u0649 ${(MIN_STRENGTH * 100).toFixed(0)}% \u2192 \u0631\u0641\u0636.` });
+        continue;
+      }
+      if (s.costPct > MAX_COST_RATIO) {
+        decisions.push({ ...base, accepted: false, text: `\u0627\u0644\u062A\u0643\u0644\u0641\u0629 ${(s.costPct * 100).toFixed(0)}% \u0645\u0646 \u0627\u0644\u062D\u0631\u0643\u0629 \u0627\u0644\u0645\u062A\u0648\u0642\u0639\u0629 (\u0627\u0644\u062D\u062F ${(MAX_COST_RATIO * 100).toFixed(0)}%) \u2192 \u0631\u0641\u0636: \u0627\u0644\u0635\u0641\u0642\u0629 \u0643\u062A\u0627\u0643\u0644 \u0631\u0628\u062D\u0647\u0627 \u0641\u0627\u0644\u0631\u0633\u0648\u0645.` });
         continue;
       }
       if (s.score < threshold) {
@@ -1909,7 +1969,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   var MIN_TRADES_FOR_ALLOCATION = 15;
   var MIN_PER_AGENT = 5;
   var MAX_SHARE = 0.3;
-  var RESERVE_SHARE = 0.1;
+  var RESERVE_SHARE = 0;
   function computeAllocation({ snapshots, current, totalCapital, now }) {
     const ids = Object.keys(snapshots);
     const equal = totalCapital / ids.length;
@@ -2153,6 +2213,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   // src/engine.js
   var STATE_VERSION = 2;
   var MAX_AGENT_TRADES = 250;
+  var LIMIT_AGENTS = /* @__PURE__ */ new Set(["mean_reversion", "breakout_ai"]);
+  var LIMIT_OFFSET_ATR = 0.3;
+  var ORDER_TTL_CANDLES = 4;
+  var MAX_OPEN_ORDERS = 6;
   function defaultSettings() {
     return {
       capitalPerAgent: 10,
@@ -2180,6 +2244,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       engine: { lastCandle: {}, processed: 0, mode: "paper", gaps: [], lastLiveAt: null, replayCandles: 0 },
       decisions: [],
       riskLog: [],
+      orders: [],
       equityCurve: [],
       proposals: [],
       stats: { startedAt: now, boots: 0 }
@@ -2353,6 +2418,14 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const candles = this.candles[sym];
       const s = this.series[sym];
       if (!candles || !s) return null;
+      const ts = candles[idx]?.t ?? null;
+      const sent = this.sentiment;
+      const fngValue = live ? sent?.fng?.value ?? null : fngAt(sent, ts);
+      const funding = {};
+      for (const base of ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE"]) {
+        const v = live ? sent?.funding?.[base] : fundingAt(sent, base, ts);
+        if (v != null && isFinite(v)) funding[base] = v;
+      }
       return {
         sym,
         candles,
@@ -2362,9 +2435,10 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         depth: live ? this.depth[sym] || null : null,
         live,
         market: {
-          fng: this.sentiment?.fng || null,
-          funding: this.sentiment?.funding || {},
-          longShort: this.sentiment?.longShort || {},
+          fngValue,
+          funding,
+          longShort: live ? sent?.longShort || {} : {},
+          // no free intraday history: never back-filled
           cross: this.cross,
           expGate: this.expGate
         }
@@ -2376,6 +2450,14 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const arr = this.candles[sym];
       if (!arr) return 0;
       return sum(arr.slice(-96).map((c) => c.v * c.c));
+    }
+    // Trailing 24h volume as of candle i — never the current day's total.
+    volQuoteAt(sym, i) {
+      const arr = this.candles[sym];
+      if (!arr?.length) return 0;
+      let total = 0;
+      for (let k = Math.max(0, i - 95); k <= i; k++) total += arr[k].v * arr[k].c;
+      return total;
     }
     returnsMap() {
       const out = {};
@@ -2402,11 +2484,13 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       if (t == null) throw new Error("processTimeStep needs the candle timestamp");
       const now = t + INTERVAL_MS;
       const regime = this.currentRegime(t);
+      this.state.engine.candlesSeen = (this.state.engine.candlesSeen || 0) + 1;
       for (const { sym, idx } of group) {
         const candle = this.candles[sym][idx];
         this.prices[sym] = candle.c;
         this.state.engine.lastCandle[sym] = candle.t;
         this.updatePositionsForCandle(sym, candle, idx, now);
+        this.checkOrders(sym, candle, now);
         this.state.engine.processed += 1;
       }
       const snaps = this.snapshots();
@@ -2427,12 +2511,13 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
           }
           if (!sig) continue;
           const signal = { ...sig, sym, agentId: agent.id };
+          this.bumpAgentStat(agent.id, "signals");
           candidates.push({
             agentId: agent.id,
             signal,
             agentSnapshot: snaps[agent.id],
             learningWeight: learns[agent.id].weight,
-            volQuote: this.volQuote(sym),
+            volQuote: this.volQuoteAt(sym, idx),
             corrWithOpen: correlationWithOpen(signal, open, returns)
           });
         }
@@ -2450,6 +2535,11 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         cooldowns: this.cooldowns
       });
       this.pushDecisions(decisions);
+      for (const d of decisions) {
+        if (!d.agentId) continue;
+        if (d.accepted) this.bumpAgentStat(d.agentId, "accepted");
+        else this.bumpAgentStat(d.agentId, "rejected", d.text);
+      }
       for (const acc of accepted) this.tryOpen(acc, now, "replay", regime);
       this.afterStep(now, true);
     }
@@ -2518,6 +2608,22 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         return;
       }
       const sig = applyParams(signal, as.params);
+      if (LIMIT_AGENTS.has(agentId) && sig.kind !== "spread") {
+        const placed = this.placeLimitOrder({ agentId, signal: sig, sizeQuote: res.sizeQuote, now, mode, regime });
+        if (placed.ok) {
+          this.pushRiskLog({
+            t: now,
+            sym: sig.sym,
+            agentId,
+            approved: true,
+            reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F ${sig.side === "long" ? "\u0634\u0631\u0627\u0621" : "\u0628\u064A\u0639"} \u0639\u0646\u062F ${sig.entry.toFixed(4)} (${placed.offsetPct.toFixed(2)}% \u0623\u062D\u0633\u0646 \u0645\u0646 \u0627\u0644\u0633\u0648\u0642) \u0635\u0627\u0644\u062D ${ORDER_TTL_CANDLES} \u0634\u0645\u0648\u0639.`,
+            checks: res.checks,
+            size: res.sizeQuote,
+            score: candidate.score
+          });
+          return;
+        }
+      }
       const r = openPosition({
         agentState: as,
         signal: sig,
@@ -2540,6 +2646,129 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         score: candidate.score
       });
     }
+    placeLimitOrder({ agentId, signal, sizeQuote, now, mode, regime }) {
+      const open = (this.state.orders || []).filter((o) => o.status === "open");
+      if (open.length >= MAX_OPEN_ORDERS) return { ok: false };
+      const arr = this.candles[signal.sym];
+      const idx = arr ? arr.length - 1 : -1;
+      const atr2 = idx >= 0 ? this.series[signal.sym]?.atr?.[idx] : null;
+      if (!atr2) return { ok: false };
+      const dir = signal.side === "long" ? -1 : 1;
+      const price = signal.entry + dir * LIMIT_OFFSET_ATR * atr2;
+      if (price <= 0) return { ok: false };
+      if (this.state.orders.some((o) => o.status === "open" && o.sym === signal.sym && o.agentId === agentId)) return { ok: false };
+      const order = {
+        id: uid("ord"),
+        agentId,
+        sym: signal.sym,
+        side: signal.side,
+        type: "limit",
+        price,
+        stop: signal.stop,
+        target: signal.target,
+        sizeQuote,
+        createdAt: now,
+        expiresAt: now + ORDER_TTL_CANDLES * INTERVAL_MS,
+        status: "open",
+        reason: signal.reason,
+        strength: signal.strength,
+        mode,
+        regime
+      };
+      this.state.orders.push(order);
+      if (this.state.orders.length > 80) this.state.orders = this.state.orders.slice(-80);
+      this.bumpAgentStat(agentId, "orders");
+      return { ok: true, order, offsetPct: Math.abs(price - signal.entry) / signal.entry * 100 };
+    }
+    checkOrders(sym, candle, now) {
+      for (const o of this.state.orders || []) {
+        if (o.status !== "open" || o.sym !== sym) continue;
+        if (now > o.expiresAt) {
+          o.status = "expired";
+          this.pushRiskLog({ t: now, sym, agentId: o.agentId, approved: false, reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0648 \u0639\u0646\u062F ${o.price.toFixed(4)} \u0628\u0644\u0627 \u062A\u0646\u0641\u064A\u0630.` });
+          continue;
+        }
+        const touched = o.side === "long" ? candle.l <= o.price : candle.h >= o.price;
+        if (!touched) continue;
+        this.fillOrder(o, o.price, now);
+      }
+    }
+    checkOrdersLive(now) {
+      for (const o of this.state.orders || []) {
+        if (o.status !== "open") continue;
+        const px = this.prices[o.sym];
+        if (px == null) continue;
+        if (now > o.expiresAt) {
+          o.status = "expired";
+          continue;
+        }
+        const touched = o.side === "long" ? px <= o.price : px >= o.price;
+        if (touched) this.fillOrder(o, o.price, now);
+      }
+    }
+    fillOrder(o, price, now) {
+      const as = this.state.agents[o.agentId];
+      if (!as) {
+        o.status = "canceled";
+        return;
+      }
+      const signal = {
+        sym: o.sym,
+        side: o.side,
+        entry: price,
+        stop: o.stop,
+        target: o.target,
+        reason: o.reason,
+        strength: o.strength,
+        kind: "trade",
+        agentId: o.agentId
+      };
+      const res = checkEntry({
+        settings: this.state.settings,
+        risk: this.state.risk,
+        signal,
+        agentState: as,
+        agentEquity: agentEquity(as, this.prices),
+        prices: this.prices,
+        openPositions: this.openPositions(),
+        corrWithOpen: correlationWithOpen(signal, this.openPositions(), this.returnsMap()),
+        lastCandleTime: this.lastCandleTime(),
+        now,
+        returnsBySymbol: this.returnsMap()
+      });
+      if (!res.approved) {
+        o.status = "canceled";
+        this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: false, reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u062A\u0644\u063A\u0649 \u0648\u0642\u062A \u0627\u0644\u062A\u0646\u0641\u064A\u0630: ${res.reason}` });
+        return;
+      }
+      const r = openPosition({
+        agentState: as,
+        signal,
+        sizeQuote: Math.min(res.sizeQuote, o.sizeQuote),
+        refPrice: price,
+        depth: this.depth[o.sym] || null,
+        now,
+        mode: o.mode,
+        feeBps: this.state.settings.risk.feeBps,
+        regime: o.regime
+      });
+      if (r.ok) {
+        o.status = "filled";
+        o.filledAt = now;
+        o.fillPrice = r.fillPrice;
+        this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: true, reason: `\u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u062A\u0646\u0641\u0651\u0630 \u0639\u0646\u062F ${r.fillPrice.toFixed(4)}.` });
+      } else {
+        o.status = "canceled";
+      }
+    }
+    cancelOrder(id, now = this.clock()) {
+      const o = (this.state.orders || []).find((x) => x.id === id);
+      if (!o || o.status !== "open") return { ok: false };
+      o.status = "canceled";
+      this.pushRiskLog({ t: now, sym: o.sym, agentId: o.agentId, approved: false, reason: "\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0644\u063A\u0649 \u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0645\u062D\u062F\u0648\u062F." });
+      this.save();
+      return { ok: true };
+    }
     afterStep(now, recordCurve) {
       const totalEq = totalEquity(this.state.agents, this.prices);
       const { events } = updateRiskState(this.state.risk, { totalEq, dayKeyNow: dayKey(now), now });
@@ -2552,7 +2781,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
           if (this.state.equityCurve.length > 1500) this.state.equityCurve = this.state.equityCurve.slice(-1500);
         }
       }
-      if (this.state.engine.processed > 0 && this.state.engine.processed % 96 === 0 && now - (this.state.allocation.lastRun || 0) > 36e5) {
+      if (this.state.engine.candlesSeen > 0 && this.state.engine.candlesSeen % 96 === 0 && now - (this.state.allocation.lastRun || 0) > 36e5) {
         this.rebalance(now);
         this.maybePropose(now);
       }
@@ -2664,13 +2893,78 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         }
       }
       this.checkLiveStops(now);
+      this.checkOrdersLive(now);
       this.updateSpreadPositions(now);
+      if (now - (this.lastLiveEval || 0) > 9e4) {
+        this.lastLiveEval = now;
+        this.evaluateLive(now);
+      }
       this.liveTicks += 1;
       await this.refreshCandlesIfDue(now);
       this.afterStep(now, false);
       this.maybeSave();
       this.emit();
       return this.view();
+    }
+    // Agents flagged needsLive (the arbitrage scanner) only make sense on live
+    // cross-venue prices, so they are evaluated here instead of on closed candles.
+    evaluateLive(now) {
+      const regime = this.currentRegime();
+      const snaps = this.snapshots();
+      const learns = this.learnings();
+      const returns = this.returnsMap();
+      const open = this.openPositions();
+      const candidates = [];
+      for (const s of this.symbols()) {
+        const arr = this.candles[s.sym];
+        if (!arr?.length) continue;
+        const idx = arr.length - 1;
+        const ctx = this.makeCtx(s.sym, idx, true);
+        if (!ctx) continue;
+        for (const agent of AGENTS) {
+          if (!agent.needsLive) continue;
+          let sig = null;
+          try {
+            sig = agent.analyze(ctx);
+          } catch (e) {
+            this.lastError = `${agent.id}: ${e.message || e}`;
+            continue;
+          }
+          if (!sig) continue;
+          const signal = { ...sig, sym: s.sym, agentId: agent.id };
+          this.bumpAgentStat(agent.id, "signals");
+          candidates.push({
+            agentId: agent.id,
+            signal,
+            agentSnapshot: snaps[agent.id],
+            learningWeight: learns[agent.id].weight,
+            volQuote: this.volQuote(s.sym),
+            corrWithOpen: correlationWithOpen(signal, open, returns)
+          });
+        }
+      }
+      if (!candidates.length) return;
+      const { accepted, decisions } = orchestrate({
+        candidates,
+        regime,
+        settings: this.state.settings,
+        openPositions: open,
+        now,
+        cooldowns: this.cooldowns
+      });
+      this.pushDecisions(decisions);
+      for (const d of decisions) {
+        if (!d.agentId) continue;
+        if (d.accepted) this.bumpAgentStat(d.agentId, "accepted");
+        else this.bumpAgentStat(d.agentId, "rejected", d.text);
+      }
+      for (const acc of accepted) this.tryOpen(acc, now, "live", regime);
+    }
+    bumpAgentStat(agentId, key, extra) {
+      const stats = this.state.stats.agentStats = this.state.stats.agentStats || {};
+      const a = stats[agentId] = stats[agentId] || { signals: 0, accepted: 0, rejected: 0, orders: 0, lastReject: null };
+      a[key] = (a[key] || 0) + 1;
+      if (extra) a.lastReject = extra;
     }
     checkLiveStops(now) {
       for (const as of Object.values(this.state.agents)) {
@@ -2859,6 +3153,39 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       this.emit();
       return this.view();
     }
+    // ---------- market scanner ----------
+    scannerRows() {
+      const regime = this.currentRegime();
+      return this.symbols().map((s) => {
+        const arr = this.candles[s.sym] || [];
+        const i = arr.length - 1;
+        const ser = this.series[s.sym];
+        const price = this.prices[s.sym] ?? (i >= 0 ? arr[i].c : 0);
+        const chg24 = i >= 96 && arr[i - 96] ? (price / arr[i - 96].c - 1) * 100 : null;
+        const volQuote = this.volQuote(s.sym);
+        const atrPct = ser?.atrPct?.[i] ?? null;
+        const volZ = ser?.volZ?.[i] ?? null;
+        const liq = clamp(Math.log10(Math.max(volQuote, 1e6) / 1e6) / 1.7, 0, 1);
+        const enough = arr.length >= 210;
+        const liquid = volQuote >= 5e6;
+        const reasons = [];
+        if (!enough) reasons.push(`\u062F\u0627\u062A\u0627 \u0646\u0627\u0642\u0635\u0629 (${arr.length} \u0634\u0645\u0639\u0629 \u0645\u0646 210)`);
+        if (!liquid) reasons.push("\u0633\u064A\u0648\u0644\u0629 \u0636\u0639\u064A\u0641\u0629 (\u0623\u0642\u0644 \u0645\u0646 5 \u0645\u0644\u064A\u0648\u0646$)");
+        return {
+          sym: s.sym,
+          price,
+          chg24,
+          volQuote,
+          atrPct,
+          volZ,
+          liq,
+          candles: arr.length,
+          eligible: enough && liquid,
+          reasons,
+          regime
+        };
+      });
+    }
     // ---------- view model for the UI ----------
     view() {
       const snaps = this.snapshots();
@@ -2911,7 +3238,15 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         trades: trades.slice(0, 120),
         decisions: [...this.state.decisions].reverse().slice(0, 80),
         riskLog: [...this.state.riskLog].reverse().slice(0, 60),
-        allocation: this.state.allocation,
+        allocation: {
+          ...this.state.allocation,
+          // always show the money each agent actually manages
+          current: Object.fromEntries(Object.entries(this.state.agents).map(([id, as]) => [id, as.capitalBase ?? as.initial]))
+        },
+        orders: [...this.state.orders || []].reverse(),
+        prices: { ...this.prices },
+        agentStats: this.state.stats.agentStats || {},
+        scanner: this.scannerRows(),
         equityCurve: this.state.equityCurve,
         proposals: [...this.state.proposals].reverse(),
         gaps: this.state.engine.gaps || [],
@@ -3184,6 +3519,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     tab: "home",
     agent: null,
     tradeFilter: { agent: "all", side: "all", result: "all" },
+    scanFilter: "all",
     lastView: null
   };
   var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -3195,9 +3531,11 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   function agentColor(snap) {
     if (!snap) return "#4a5b6d";
     if (snap.halted) return "#ef4444";
-    if (snap.openPositions > 0) return "#22c55e";
-    if (!snap.trades) return "#f59e0b";
-    return snap.netPnl >= 0 ? "#22c55e" : "#ef4444";
+    if (!snap.trades && !snap.openPositions) return "#f59e0b";
+    const pnl = (snap.netPnl || 0) + (snap.unrealized || 0);
+    if (pnl > 5e-3) return "#22c55e";
+    if (pnl < -5e-3) return "#ef4444";
+    return snap.openPositions > 0 ? "#22c55e" : "#4a5b6d";
   }
   var STATUS_TXT = { "#22c55e": "\u0646\u0634\u0637", "#ef4444": "\u062E\u0633\u0627\u0631\u0629", "#f59e0b": "\u062A\u062D\u0644\u064A\u0644", "#4a5b6d": "\u0645\u062A\u0648\u0642\u0641" };
   function fingerShape(x, baseY, w, hgt, color, code, selected, key, rotate = 0, pivot = null) {
@@ -3228,7 +3566,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       { code: codes[4], x: 188, baseY: 128, w: 32, h: 72 }
     ];
     const thumbRight = side === "left";
-    const thumb = thumbRight ? { x: 224, baseY: 160, w: 32, h: 66, rot: 34, pivot: [240, 160] } : { x: 44, baseY: 160, w: 32, h: 66, rot: -34, pivot: [60, 160] };
+    const thumb = thumbRight ? { x: 226, baseY: 152, w: 32, h: 64, rot: 40, pivot: [242, 152] } : { x: 42, baseY: 152, w: 32, h: 64, rot: -40, pivot: [58, 152] };
     return `
   <svg class="hand" viewBox="0 0 300 262" role="img" aria-label="${side === "left" ? "\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0633\u0631\u0649: L1 \u0625\u0644\u0649 L5" : "\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0645\u0646\u0649: R1 \u0625\u0644\u0649 R5"}">
     <defs>
@@ -3306,6 +3644,21 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     </div>
     <canvas class="chart" data-spark="${id}" style="height:70px"></canvas>
     <div class="sep"></div>
+    <div class="small dim" style="margin-bottom:6px">\u062D\u0627\u0644\u0629 \u0627\u0644\u0648\u0643\u064A\u0644 \u2014 \u0639\u0644\u0627\u0634 \u0643\u064A\u062A\u062F\u0627\u0648\u0644 \u0648\u0644\u0627 \u0645\u0627 \u0643\u064A\u062A\u062F\u0627\u0648\u0644\u0634</div>
+    <div class="stack tiny" style="margin-bottom:8px">
+      ${(() => {
+      const st = (v.agentStats || {})[id] || {};
+      const rows = [];
+      rows.push(`<div class="row between"><span class="dim">\u0625\u0634\u0627\u0631\u0627\u062A \u0648\u0644\u0651\u062F\u0647\u0627</span><span class="num">${st.signals || 0}</span></div>`);
+      rows.push(`<div class="row between"><span class="dim">\u0642\u0628\u0648\u0644 \u0627\u0644\u0639\u0642\u0644 \u0627\u0644\u0645\u0631\u0643\u0632\u064A</span><span class="num green">${st.accepted || 0}</span></div>`);
+      rows.push(`<div class="row between"><span class="dim">\u0645\u0631\u0641\u0648\u0636\u0629</span><span class="num red">${st.rejected || 0}</span></div>`);
+      if (st.orders) rows.push(`<div class="row between"><span class="dim">\u0623\u0648\u0627\u0645\u0631 \u0645\u062D\u062F\u0648\u062F\u0629</span><span class="num">${st.orders}</span></div>`);
+      if (a.needsLive) rows.push(`<div class="row between"><span class="dim">\u0643\u064A\u062E\u062F\u0645</span><span class="num">\u0641\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u062D\u0642\u064A\u0642\u064A \u0641\u0642\u0637</span></div>`);
+      if (!st.signals) rows.push(`<div class="row"><span class="dim">\u0645\u0627 \u0648\u0644\u0651\u062F\u0634 \u062D\u062A\u0649 \u0625\u0634\u0627\u0631\u0629: \u0627\u0644\u0634\u0631\u0648\u0637 \u062F\u064A\u0627\u0644 \u0627\u0644\u0627\u0633\u062A\u0631\u0627\u062A\u064A\u062C\u064A\u0629 \u0645\u0627 \u062A\u062D\u0642\u0642\u0627\u062A\u0634 \u0641\u0647\u0627\u062F \u0627\u0644\u0634\u0645\u0648\u0639.</span></div>`);
+      else if (st.lastReject && !(st.accepted > 0)) rows.push(`<div class="row"><span class="dim">\u0622\u062E\u0631 \u0631\u0641\u0636: ${esc(st.lastReject)}</span></div>`);
+      return rows.join("");
+    })()}
+    </div>
     <div class="small dim" style="margin-bottom:6px">\u0622\u062E\u0631 \u0627\u0644\u0642\u0631\u0627\u0631\u0627\u062A \u0648\u0627\u0644\u0635\u0641\u0642\u0627\u062A</div>
     <div class="log" style="max-height:220px">
       ${mine.length ? mine.map((t) => `
@@ -3383,14 +3736,15 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     ${kpi("\u0646\u0633\u0628\u0629 \u0646\u062C\u0627\u062D \u0627\u0644\u0635\u0641\u0642\u0627\u062A", pct(t.winRate, 1), t.trades ? `${v.trades.filter((x) => x.pnl > 0).length} \u0631\u0627\u0628\u062D\u0629` : "\u0645\u0627 \u0643\u0627\u064A\u0646\u0634 \u0635\u0641\u0642\u0627\u062A")}
     ${kpi("\u0648\u0643\u0644\u0627\u0621 \u0646\u0634\u0637\u064A\u0646", `${t.activeAgents}/10`, v.learningSummary.degrading ? `${v.learningSummary.degrading} \u0643\u064A\u062A\u0631\u0627\u062C\u0639` : "\u0643\u0644\u0634\u064A \u0633\u0644\u064A\u0645")}
     ${kpi("\u0645\u0631\u0627\u0643\u0632 \u0645\u0641\u062A\u0648\u062D\u0629", String(t.openPositions), v.risk?.halted ? "\u0627\u0644\u062A\u062F\u0627\u0648\u0644 \u0645\u0648\u0642\u0648\u0641" : "\u0627\u0644\u062A\u062F\u0627\u0648\u0644 \u0634\u063A\u0627\u0644", v.risk?.halted ? "amber" : "")}
+    ${kpi("\u0623\u0648\u0627\u0645\u0631 \u0645\u062D\u062F\u0648\u062F\u0629 \u0645\u0639\u0644\u0642\u0629", String((v.orders || []).filter((o) => o.status === "open").length), "\u0643\u062A\u0633\u0646\u0649 \u0627\u0644\u0633\u0639\u0631 \u064A\u0648\u0635\u0644", "")}
   </div>
 
   <div class="card" style="margin-top:10px">
     <div class="row between"><h3 style="margin:0">\u0627\u0644\u064A\u062F\u064A\u0646 \u0627\u0644\u0622\u0644\u064A\u062A\u064A\u0646</h3><span class="tiny dim2">\u062F\u0642 \u0639\u0644\u0649 \u0623\u064A \u0635\u0628\u0639 \u0628\u0627\u0634 \u062A\u0634\u0648\u0641 \u0627\u0644\u0648\u0643\u064A\u0644</span></div>
     <div class="sep"></div>
     <div class="hands-wrap">
-      <div>${handSVG("left", v.agents, S.agent)}<div class="hand-caption">\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0633\u0631\u0649 \xB7 L1\u2013L5</div></div>
       <div>${handSVG("right", v.agents, S.agent)}<div class="hand-caption">\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0645\u0646\u0649 \xB7 R1\u2013R5</div></div>
+      <div>${handSVG("left", v.agents, S.agent)}<div class="hand-caption">\u0627\u0644\u064A\u062F \u0627\u0644\u064A\u0633\u0631\u0649 \xB7 L1\u2013L5</div></div>
     </div>
     <div class="row wrap tiny dim2" style="gap:12px;margin-top:6px">
       <span><span class="dot"></span> \u0646\u0634\u0637</span>
@@ -3432,7 +3786,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   <div class="card" style="margin-top:10px">
     <div class="row between"><h3 style="margin:0">\u0645\u0642\u0627\u0631\u0646\u0629 \u0627\u0644\u0648\u0643\u0644\u0627\u0621 \u0627\u0644\u0639\u0634\u0631\u0629</h3><span class="tiny dim2">\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u062D\u0633\u0628 \u0627\u0644\u0623\u062F\u0627\u0621 \u0627\u0644\u0645\u0639\u062F\u0651\u0644 \u0628\u0627\u0644\u0645\u062E\u0627\u0637\u0631</span></div>
     <div class="sep"></div>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="wide">
       <thead><tr>
         <th>#</th><th>\u0627\u0644\u0648\u0643\u064A\u0644</th><th>\u0631\u0623\u0633 \u0627\u0644\u0645\u0627\u0644</th><th>\u0627\u0644\u0631\u0635\u064A\u062F</th><th>\u0635\u0627\u0641\u064A \u0627\u0644\u0631\u0628\u062D</th><th>\u0627\u0644\u0639\u0627\u0626\u062F</th>
         <th>\u0635\u0641\u0642\u0627\u062A</th><th>\u0627\u0644\u0641\u0648\u0632</th><th>PF</th><th>\u0623\u0642\u0635\u0649 \u062A\u0631\u0627\u062C\u0639</th><th>\u0645\u062F\u0629</th><th>\u0645\u062E\u0627\u0637\u0631\u0629</th><th>\u0627\u0644\u062D\u0627\u0644\u0629</th>
@@ -3456,6 +3810,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
         </tr>`).join("")}
       </tbody>
     </table></div>
+    <div class="scroll-hint">\u2190 \u0627\u0633\u062D\u0628 \u0627\u0644\u062C\u062F\u0648\u0644 \u0623\u0641\u0642\u064A\u0627 \u0628\u0627\u0634 \u062A\u0634\u0648\u0641 \u0643\u0644 \u0627\u0644\u0623\u0639\u0645\u062F\u0629</div>
     <div class="tiny dim2" style="margin-top:8px">PF = \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0623\u0631\u0628\u0627\u062D \xF7 \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062E\u0633\u0627\u0626\u0631. \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0643\u064A\u0639\u062A\u0645\u062F \u0639\u0644\u0649 \u0627\u0644\u0639\u0627\u0626\u062F \u0627\u0644\u0645\u0639\u062F\u0651\u0644 \u0628\u0627\u0644\u062A\u0631\u0627\u062C\u0639 \u0648\u0639\u062F\u062F \u0627\u0644\u0635\u0641\u0642\u0627\u062A\u060C \u0645\u0627\u0634\u064A \u0639\u0644\u0649 \u0627\u0644\u0631\u0628\u062D \u0627\u0644\u062E\u0627\u0645.</div>
   </div>
 
@@ -3475,12 +3830,33 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   }
   function pageTrades(v) {
     const f = S.tradeFilter;
+    const orders = (v.orders || []).filter((o) => o.status === "open");
     const list = v.trades.filter(
       (t) => (f.agent === "all" || t.agentId === f.agent) && (f.side === "all" || t.side === f.side) && (f.result === "all" || (f.result === "win" ? t.pnl > 0 : t.pnl <= 0))
     );
     const totals = list.reduce((a, t) => ({ pnl: a.pnl + t.pnl, fees: a.fees + t.fees }), { pnl: 0, fees: 0 });
     return `
   ${statusStrip(v)}
+  ${orders.length ? `
+  <div class="card" style="margin-top:10px">
+    <h3>\u0623\u0648\u0627\u0645\u0631 \u0645\u062D\u062F\u0648\u062F\u0629 \u0645\u0639\u0644\u0642\u0629 (${orders.length})</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>\u0627\u0644\u0648\u0643\u064A\u0644</th><th>\u0627\u0644\u0639\u0645\u0644\u0629</th><th>\u0627\u0644\u0646\u0648\u0639</th><th>\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0645\u0637\u0644\u0648\u0628</th><th>\u0627\u0644\u0633\u0648\u0642</th><th>\u0627\u0644\u062D\u062C\u0645</th><th>\u062A\u0646\u062A\u0647\u064A</th><th></th></tr></thead>
+      <tbody>
+      ${orders.map((o) => `<tr>
+        <td>${esc2(AGENT_BY_ID[o.agentId]?.code || o.agentId)}</td>
+        <td class="bold">${esc2(o.sym)}</td>
+        <td><span class="tag ${o.side}">${o.side === "long" ? "\u0634\u0631\u0627\u0621" : "\u0628\u064A\u0639"}</span></td>
+        <td class="num">${fmtPrice(o.price)}</td>
+        <td class="num dim">${fmtPrice(v.prices ? v.prices[o.sym] : (v.scanner || []).find((r) => r.sym === o.sym)?.price || 0)}</td>
+        <td class="num">${fmtMoney(o.sizeQuote, 2)}$</td>
+        <td class="tiny dim">${hhmm(o.expiresAt)}</td>
+        <td><button class="btn sm ghost" data-cancel="${o.id}">\u0625\u0644\u063A\u0627\u0621</button></td>
+      </tr>`).join("")}
+      </tbody>
+    </table></div>
+    <div class="hint">\u0627\u0644\u0648\u0643\u0644\u0627\u0621 \u0627\u0644\u0644\u064A \u0643\u064A\u062A\u0633\u0646\u0627\u0648 \u0633\u0639\u0631 \u0623\u062D\u0633\u0646 (\u0627\u0644\u0639\u0648\u062F\u0629 \u0644\u0644\u0645\u062A\u0648\u0633\u0637 \u0648\u0627\u0644\u0627\u062E\u062A\u0631\u0627\u0642\u0627\u062A) \u0643\u064A\u062D\u0637\u0648 \u0623\u0645\u0631 \u0645\u062D\u062F\u0648\u062F \u0628\u062F\u0644 \u0645\u0627 \u064A\u062F\u062E\u0644\u0648 \u0628\u0627\u0644\u0633\u0648\u0642. \u0643\u064A\u062A\u0646\u0641\u0630 \u0625\u0644\u0627 \u0648\u0635\u0644 \u0627\u0644\u0633\u0639\u0631\u060C \u0648\u0643\u064A\u062A\u0644\u063A\u0649 \u0623\u0648\u062A\u0648\u0645\u0627\u062A\u064A\u0643\u064A\u0627 \u0628\u0639\u062F 4 \u0634\u0645\u0648\u0639.</div>
+  </div>` : ""}
   <div class="card" style="margin-top:10px">
     <div class="row between wrap">
       <h3 style="margin:0">\u0633\u062C\u0644 \u0627\u0644\u0635\u0641\u0642\u0627\u062A (${list.length})</h3>
@@ -3508,7 +3884,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     </div>
     <div class="sep"></div>
     ${list.length ? `
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="wide">
       <thead><tr>
         <th>\u0627\u0644\u0648\u0642\u062A</th><th>\u0627\u0644\u0648\u0643\u064A\u0644</th><th>\u0627\u0644\u0639\u0645\u0644\u0629</th><th>\u0627\u0644\u0646\u0648\u0639</th><th>\u0627\u0644\u062F\u062E\u0648\u0644</th><th>\u0627\u0644\u062E\u0631\u0648\u062C</th>
         <th>\u0627\u0644\u062D\u062C\u0645</th><th>\u0627\u0644\u0631\u0633\u0648\u0645</th><th>\u0635\u0627\u0641\u064A</th><th>%</th><th>\u0627\u0644\u0645\u062F\u0629</th><th>\u0627\u0644\u062E\u0631\u0648\u062C \u0628\u0633\u0628\u0628</th><th>\u0633\u0628\u0628 \u0627\u0644\u062F\u062E\u0648\u0644</th>
@@ -3606,6 +3982,57 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       </tbody>
     </table></div>
     <div class="tiny dim2" style="margin-top:8px">\u0627\u0644\u0638\u0631\u0641 \u0643\u064A\u062A\u062D\u062F\u062F \u0645\u0646 \u0645\u062A\u0648\u0633\u0637\u0627\u062A BTC \u0648\u0627\u0644\u0646\u0637\u0627\u0642: \u0627\u062A\u062C\u0627\u0647 / \u0646\u0637\u0627\u0642 / \u0645\u0630\u0628\u0630\u0628. \u0647\u0627\u062F \u0627\u0644\u062C\u062F\u0648\u0644 \u0643\u064A\u0628\u064A\u0651\u0646 \u0641\u064A\u0646 \u0643\u0644 \u0627\u0633\u062A\u0631\u0627\u062A\u064A\u062C\u064A\u0629 \u0643\u062A\u0628\u0627\u0646 \u0623\u062D\u0633\u0646 \u2014 \u0628\u0644\u0627 \u0645\u0627 \u0646\u0636\u064A\u0641 \u0623\u064A \u062A\u0641\u0633\u064A\u0631 \u0645\u0646 \u0639\u0646\u062F\u0646\u0627.</div>
+  </div>`;
+  }
+  var SCAN_FILTERS = [
+    ["all", "\u0627\u0644\u0643\u0644"],
+    ["volume", "\u0623\u0639\u0644\u0649 \u062D\u062C\u0645"],
+    ["gainers", "\u0623\u0639\u0644\u0649 \u062A\u063A\u064A\u0631"],
+    ["volatility", "\u0623\u0639\u0644\u0649 \u062A\u0642\u0644\u0628"],
+    ["liquidity", "\u0633\u064A\u0648\u0644\u0629 \u0639\u0627\u0644\u064A\u0629"],
+    ["clean", "\u0627\u0644\u0645\u0624\u0647\u0644\u0629 \u0641\u0642\u0637"]
+  ];
+  function pageScanner(v) {
+    const rows = (v.scanner || []).slice();
+    const f = S.scanFilter || "all";
+    const maxVol = Math.max(...rows.map((r) => r.volQuote || 0), 1);
+    let list = rows;
+    if (f === "clean") list = rows.filter((r) => r.eligible);
+    if (f === "liquidity") list = rows.filter((r) => (r.liq || 0) >= 0.5);
+    if (f === "volume") list = rows.filter((r) => (r.volQuote || 0) >= maxVol * 0.15).sort((a, b) => b.volQuote - a.volQuote);
+    if (f === "gainers") list = rows.filter((r) => r.chg24 != null).sort((a, b) => Math.abs(b.chg24) - Math.abs(a.chg24));
+    if (f === "volatility") list = rows.filter((r) => r.atrPct != null).sort((a, b) => b.atrPct - a.atrPct);
+    return `
+  ${statusStrip(v)}
+  <div class="card" style="margin-top:10px">
+    <div class="row between wrap">
+      <h3 style="margin:0">\u0645\u0627\u0633\u062D \u0627\u0644\u0633\u0648\u0642 (${rows.filter((r) => r.eligible).length}/${rows.length} \u0645\u0624\u0647\u0644\u0629)</h3>
+      <span class="tiny dim2">${esc2(rows[0]?.regime === "trend" ? "\u0638\u0631\u0641 \u0627\u0644\u0633\u0648\u0642: \u0627\u062A\u062C\u0627\u0647" : rows[0]?.regime === "range" ? "\u0638\u0631\u0641 \u0627\u0644\u0633\u0648\u0642: \u0646\u0637\u0627\u0642" : "\u0638\u0631\u0641 \u0627\u0644\u0633\u0648\u0642: \u0645\u0630\u0628\u0630\u0628")}</span>
+    </div>
+    <div class="sep"></div>
+    <div class="chips">
+      ${SCAN_FILTERS.map(([id, label]) => `<button data-scan="${id}" class="${f === id ? "on" : ""}">${label}</button>`).join("")}
+    </div>
+    <div class="sep"></div>
+    <div class="tablewrap"><table class="wide">
+      <thead><tr><th>\u0627\u0644\u0639\u0645\u0644\u0629</th><th>\u0627\u0644\u0633\u0639\u0631</th><th>\u062A\u063A\u064A\u0631 24\u0633</th><th>\u062D\u062C\u0645 24\u0633</th><th>\u062A\u0642\u0644\u0628 ATR</th><th>\u062D\u062C\u0645 \u063A\u064A\u0631 \u0639\u0627\u062F\u064A (z)</th><th>\u0627\u0644\u0633\u064A\u0648\u0644\u0629</th><th>\u0634\u0645\u0648\u0639</th><th>\u0627\u0644\u062D\u0627\u0644\u0629</th></tr></thead>
+      <tbody>
+      ${list.map((r) => `
+        <tr>
+          <td class="bold">${esc2(r.sym)}</td>
+          <td class="num">${fmtPrice(r.price)}</td>
+          <td class="num ${signClass2(r.chg24 || 0)}">${r.chg24 == null ? "\u2014" : fmtSigned(r.chg24, 2) + "%"}</td>
+          <td class="num">${r.volQuote ? "$" + (r.volQuote / 1e6).toFixed(1) + "M" : "\u2014"}</td>
+          <td class="num">${r.atrPct == null ? "\u2014" : r.atrPct.toFixed(2) + "%"}</td>
+          <td class="num ${r.volZ > 1.5 ? "amber" : "dim"}">${r.volZ == null ? "\u2014" : r.volZ.toFixed(1)}</td>
+          <td class="num">${Math.round((r.liq || 0) * 100)}%</td>
+          <td class="num dim tiny">${r.candles}</td>
+          <td class="tiny ${r.eligible ? "green" : "red"}">${r.eligible ? "\u0645\u0624\u0647\u0644\u0629 \u0644\u0644\u0648\u0643\u0644\u0627\u0621" : esc2(r.reasons.join(" \xB7 "))}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>
+    <div class="scroll-hint">\u2190 \u0627\u0633\u062D\u0628 \u0627\u0644\u062C\u062F\u0648\u0644 \u0623\u0641\u0642\u064A\u0627</div>
+    <div class="tiny dim2" style="margin-top:8px">\u0627\u0644\u0633\u0639\u0631 \u0648\u062D\u062F\u0647 \u0645\u0627\u0634\u064A \u0641\u0631\u0635\u0629 \u0634\u0631\u0627\u0621: \u0627\u0644\u0645\u0627\u0633\u062D \u0643\u064A\u0633\u062A\u0628\u0639\u062F \u0623\u064A \u0639\u0645\u0644\u0629 \u0639\u0646\u062F\u0647\u0627 \u0623\u0642\u0644 \u0645\u0646 210 \u0634\u0645\u0639\u0629 \u0623\u0648 \u0633\u064A\u0648\u0644\u0629 24 \u0633\u0627\u0639\u0629 \u0623\u0642\u0644 \u0645\u0646 5 \u0645\u0644\u064A\u0648\u0646$. \u0627\u0644\u0641\u0644\u0627\u062A\u0631 \u0643\u062A\u062E\u062A\u0627\u0631 \u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u062F\u0627\u062A\u0627 \u0627\u0644\u0644\u064A \u0643\u062A\u063A\u0630\u064A \u0627\u0644\u0648\u0643\u0644\u0627\u0621.</div>
   </div>`;
   }
 
@@ -3809,6 +4236,23 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     <p>\u0646\u0641\u0633 \u0627\u0644\u0634\u0645\u0648\u0639\u060C \u0646\u0641\u0633 \u0627\u0644\u0642\u0631\u0627\u0631\u0627\u062A\u060C \u0646\u0641\u0633 \u0627\u0644\u0635\u0641\u0642\u0627\u062A. \u0647\u0627\u062F\u0634\u064A \u0643\u064A\u062E\u0644\u064A\u0643 \u062A\u0642\u062F\u0631 \u062A\u062A\u062D\u0642\u0642 \u0645\u0646 \u0623\u064A \u0646\u062A\u064A\u062C\u0629: \u0643\u0644 \u0635\u0641\u0642\u0629 \u0645\u0633\u062C\u0644\u0629 \u0628\u0633\u0628\u0628 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u0633\u0628\u0628 \u0627\u0644\u062E\u0631\u0648\u062C\u060C \u0627\u0644\u0627\u0646\u0632\u0644\u0627\u0642\u060C \u0648\u0627\u0644\u0631\u0633\u0648\u0645.</p>
     <div class="warnbox" style="margin-top:8px"><b>\u062D\u062F\u0648\u062F \u0644\u0627\u0632\u0645 \u062A\u0639\u0631\u0641\u0647\u0627:</b> \u0645\u0644\u064A \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646 \u0645\u0637\u0641\u064A\u060C \u0627\u0644\u0645\u062D\u0631\u0643 \u0645\u0627\u0634\u064A \u062E\u062F\u0627\u0645. \u0645\u0644\u064A \u0643\u062A\u062D\u0644 \u0627\u0644\u0635\u0641\u062D\u0629 \u0643\u064A\u0639\u0627\u0648\u062F \u064A\u0634\u063A\u0644 \u0627\u0644\u0634\u0645\u0648\u0639 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u062A \u2014 \u064A\u0639\u0646\u064A \u0643\u064A\u062D\u0627\u0643\u064A \u0627\u0644\u0644\u064A \u0643\u0627\u0646 \u063A\u0627\u062F\u064A \u064A\u0648\u0642\u0639\u060C \u0645\u0627\u0634\u064A \u0628\u0644\u064A \u0643\u0627\u0646 \u062E\u062F\u0627\u0645 \u0641\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u062D\u0642\u064A\u0642\u064A. \u0641\u062C\u0648\u0629 \u0623\u0643\u062B\u0631 \u0645\u0646 3 \u0623\u064A\u0627\u0645 \u0645\u0627 \u0643\u062A\u062A\u0639\u0627\u0648\u062F\u0634\u060C \u0648\u0643\u064A\u062A\u0633\u062C\u0644 \u062A\u0646\u0628\u064A\u0647 \u0628\u0647\u0627\u062F \u0627\u0644\u062E\u0635\u0648\u0635.</div>
 
+    <h4>\u0627\u0644\u062F\u0627\u062A\u0627 \u0643\u062A\u062D\u062A\u0631\u0645 \u0648\u0642\u062A\u0647\u0627</h4>
+    <p>\u0643\u0644 \u0634\u0645\u0639\u0629 \u062A\u0627\u0631\u064A\u062E\u064A\u0629 \u0643\u062A\u062A\u062D\u0627\u0643\u0645 \u0628\u0627\u0644\u0644\u064A \u0643\u0627\u0646 \u0645\u0639\u0631\u0648\u0641 \u0648\u0642\u062A\u0647\u0627\u060C \u0645\u0627\u0634\u064A \u0628\u0627\u0644\u0644\u064A \u0645\u0639\u0631\u0648\u0641 \u062F\u0627\u0628\u0627:</p>
+    <ul>
+      <li><b>Fear &amp; Greed:</b> \u0633\u0644\u0633\u0644\u0629 \u064A\u0648\u0645\u064A\u0629 \u0643\u0627\u0645\u0644\u0629 \u0645\u0646 alternative.me\u061B \u0627\u0644\u0634\u0645\u0639\u0629 \u0643\u062A\u0627\u062E\u062F \u0642\u064A\u0645\u0629 \u0646\u0647\u0627\u0631\u0647\u0627.</li>
+      <li><b>\u0645\u0639\u062F\u0644 \u0627\u0644\u062A\u0645\u0648\u064A\u0644:</b> \u062A\u0627\u0631\u064A\u062E \u062A\u0633\u0648\u064A\u0627\u062A 8 \u0633\u0627\u0639\u0627\u062A \u0645\u0646 OKX\u061B \u0627\u0644\u0634\u0645\u0639\u0629 \u0643\u062A\u0627\u062E\u062F \u0622\u062E\u0631 \u062A\u0633\u0648\u064A\u0629 \u0642\u0628\u0644 \u0648\u0642\u062A\u0647\u0627.</li>
+      <li><b>\u0646\u0633\u0628\u0629 \u0627\u0644\u0634\u0631\u0627\u0621/\u0627\u0644\u0628\u064A\u0639:</b> \u0645\u0627 \u0643\u0627\u064A\u0646\u0634 \u062A\u0627\u0631\u064A\u062E \u0645\u062C\u0627\u0646\u064A \u0643\u0627\u0641\u064A\u060C \u0641\u0643\u062A\u0633\u062A\u0639\u0645\u0644 \u063A\u064A\u0631 \u0641\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u062D\u0642\u064A\u0642\u064A \u0648\u0645\u0627 \u0643\u062A\u062A\u0639\u0645\u0631\u0634 \u0628\u0627\u0644\u063A\u062F.</li>
+      <li><b>\u062D\u062C\u0645 \u0627\u0644\u062A\u062F\u0627\u0648\u0644:</b> \u0644\u0644\u0634\u0645\u0639\u0629 \u0627\u0644\u062A\u0627\u0631\u064A\u062E\u064A\u0629 \u0643\u064A\u062A\u062D\u0633\u0628 \u0645\u0646 96 \u0634\u0645\u0639\u0629 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647\u0627\u060C \u0645\u0627\u0634\u064A \u0645\u0646 \u062D\u062C\u0645 24 \u0633\u0627\u0639\u0629 \u062F\u064A\u0627\u0644 \u062F\u0627\u0628\u0627.</li>
+    </ul>
+    <p class="tiny dim2">\u0627\u062E\u062A\u0628\u0627\u0631 \u0622\u0644\u064A \u0643\u064A\u062B\u0628\u062A \u0647\u0627\u062F\u0634\u064A: \u0646\u0641\u0633 \u0627\u0644\u0634\u0645\u0648\u0639 \u0645\u0639 F&amp;G \u0645\u0628\u062F\u0644 \u0645\u0646 10 \u0644\u064088 \u0643\u062A\u0639\u0637\u064A \u0646\u0641\u0633 \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u0628\u0627\u0644\u0636\u0628\u0637.</p>
+
+    <h4>\u0627\u0644\u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0645\u062D\u062F\u0648\u062F\u0629 \u0648\u0627\u0644\u0645\u0627\u0633\u062D</h4>
+    <ul>
+      <li><b>\u0623\u0648\u0627\u0645\u0631 \u0645\u062D\u062F\u0648\u062F\u0629:</b> \u0627\u0644\u0648\u0643\u0644\u0627\u0621 \u0627\u0644\u0644\u064A \u0643\u064A\u062A\u0633\u0646\u0627\u0648 \u0633\u0639\u0631 \u0623\u062D\u0633\u0646 (\u0627\u0644\u0639\u0648\u062F\u0629 \u0644\u0644\u0645\u062A\u0648\u0633\u0637 \u0648\u0627\u0644\u0627\u062E\u062A\u0631\u0627\u0642\u0627\u062A) \u0643\u064A\u062D\u0637\u0648 \u0623\u0645\u0631 \u0628\u0633\u0639\u0631 \u0623\u062D\u0633\u0646 \u0628\u06400.3\xD7ATR\u060C \u0635\u0627\u0644\u062D 4 \u0634\u0645\u0648\u0639\u060C \u0643\u064A\u062A\u0646\u0641\u0630 \u0625\u0644\u0627 \u0644\u0645\u0633 \u0627\u0644\u0633\u0639\u0631 \u0648\u0643\u064A\u062A\u0644\u063A\u0649 \u0625\u0644\u0627 \u0627\u0646\u062A\u0647\u062A \u0627\u0644\u0645\u062F\u0629 \u2014 \u0648\u0643\u0644 \u062E\u0637\u0648\u0629 \u0645\u0633\u062C\u0644\u0629.</li>
+      <li><b>\u0645\u0627\u0633\u062D \u0627\u0644\u0633\u0648\u0642:</b> \u0635\u0641\u062D\u0629 \u0643\u062A\u0639\u0631\u0636 \u0643\u0644 \u0639\u0645\u0644\u0629 \u0628\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u063A\u064A\u0631 \u0648\u0627\u0644\u062D\u062C\u0645 \u0648\u0627\u0644\u062A\u0642\u0644\u0628 \u0648\u0627\u0644\u0633\u064A\u0648\u0644\u0629\u060C \u0648\u0643\u062A\u0642\u0648\u0644 \u0639\u0644\u0627\u0634 \u0639\u0645\u0644\u0629 \u0645\u0624\u0647\u0644\u0629 \u0648\u0644\u0627 \u0645\u0633\u062A\u0628\u0639\u062F\u0629 (\u062F\u0627\u062A\u0627 \u0646\u0627\u0642\u0635\u0629 \u0648\u0644\u0627 \u0633\u064A\u0648\u0644\u0629 \u0636\u0639\u064A\u0641\u0629).</li>
+      <li><b>\u0645\u0633\u062D \u0627\u0644\u0641\u0631\u0648\u0642:</b> \u0643\u064A\u062E\u062F\u0645 \u063A\u064A\u0631 \u0639\u0644\u0649 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u062D\u064A\u0629 \u0628\u064A\u0646 \u0627\u0644\u0645\u0646\u0635\u0627\u062A\u060C \u062D\u064A\u062A \u0627\u0644\u0641\u0631\u0642 \u0628\u064A\u0646 \u0645\u0646\u0635\u062A\u064A\u0646 \u0645\u0627\u0634\u064A \u062D\u0627\u062C\u0629 \u062A\u0627\u0631\u064A\u062E\u064A\u0629.</li>
+    </ul>
+
     <h4>\u0634\u0646\u0648 \u062D\u0642\u064A\u0642\u064A \u0648\u0634\u0646\u0648 \u0645\u062D\u0627\u0643\u0627\u0629</h4>
     <ul>
       <li><b>\u062D\u0642\u064A\u0642\u064A:</b> \u0627\u0644\u0623\u0633\u0639\u0627\u0631\u060C \u0627\u0644\u0634\u0645\u0648\u0639\u060C \u0627\u0644\u062D\u062C\u0645\u060C \u062F\u0641\u062A\u0631 \u0627\u0644\u0623\u0648\u0627\u0645\u0631\u060C \u0645\u0639\u062F\u0644 \u0627\u0644\u062A\u0645\u0648\u064A\u0644\u060C \u0646\u0633\u0628\u0629 \u0627\u0644\u0634\u0631\u0627\u0621/\u0627\u0644\u0628\u064A\u0639\u060C Fear &amp; Greed \u2014 \u0643\u0644\u0647\u0627 \u0645\u0646 APIs \u0639\u0645\u0648\u0645\u064A\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u062F\u0631 \u0638\u0627\u0647\u0631 \u0641\u0648\u0642.</li>
@@ -3918,6 +4362,7 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
   var TABS = [
     ["home", "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629", "\u25C8"],
     ["agents", "\u0627\u0644\u0648\u0643\u0644\u0627\u0621", "\u2630"],
+    ["scanner", "\u0627\u0644\u0645\u0627\u0633\u062D", "\u25CE"],
     ["trades", "\u0627\u0644\u0635\u0641\u0642\u0627\u062A", "\u21C4"],
     ["analytics", "\u0627\u0644\u062A\u062D\u0644\u064A\u0644\u0627\u062A", "\u223F"],
     ["risk", "\u0627\u0644\u0645\u062E\u0627\u0637\u0631", "\u26E8"],
@@ -3948,6 +4393,8 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
     switch (S.tab) {
       case "agents":
         return pageAgents(v);
+      case "scanner":
+        return pageScanner(v);
       case "trades":
         return pageTrades(v);
       case "analytics":
@@ -4122,6 +4569,18 @@ details[open] summary { margin-bottom: 6px; color: var(--txt); }
       const approve = e.target.closest("[data-approve]");
       if (approve) {
         engine.approveProposal(approve.dataset.approve);
+        render(engine.view());
+        return;
+      }
+      const cancel = e.target.closest("[data-cancel]");
+      if (cancel) {
+        engine.cancelOrder(cancel.dataset.cancel);
+        render(engine.view());
+        return;
+      }
+      const scan = e.target.closest("[data-scan]");
+      if (scan) {
+        S.scanFilter = scan.dataset.scan;
         render(engine.view());
         return;
       }
