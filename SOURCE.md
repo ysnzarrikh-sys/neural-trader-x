@@ -937,7 +937,7 @@ export function drawHeat(canvas, rows) {
 ~~~
 
 
-## `src/engine.js` (1127 سطر)
+## `src/engine.js` (1185 سطر)
 
 ~~~js
 // ===== engine.js — the tick loop that ties everything together =====
@@ -1967,6 +1967,11 @@ export class Engine {
     return {
       mode: "paper",
       now: this.clock(),
+      timeframe: INTERVAL,
+      timeframeChange: this.state.engine.previousTimeframe
+        ? { from: this.state.engine.previousTimeframe, to: INTERVAL, at: this.state.engine.timeframeChangedAt, archivedTrades: this.state.engine.archiveTrades || 0 }
+        : null,
+      archive: this.state.archive || null,
       source: this.primary,
       sources: this.sources,
       errors: this.fetchErrors,
@@ -2023,6 +2028,34 @@ export class Engine {
   }
 }
 
+
+// Everything the paper ledger accumulated under one timeframe, kept as evidence
+// instead of being silently deleted when the timeframe changes.
+export function archiveLedger(state, timeframe) {
+  const agents = {};
+  let trades = 0, pnl = 0, fees = 0, wins = 0;
+  for (const [id, as] of Object.entries(state.agents || {})) {
+    const list = (as.trades || []).map((t) => ({ ...t }));
+    agents[id] = { cash: as.cash, capitalBase: as.capitalBase, trades: list };
+    for (const t of list) {
+      trades += 1;
+      pnl += Number(t.pnl) || 0;
+      fees += Number(t.fees) || 0;
+      if ((Number(t.pnl) || 0) > 0) wins += 1;
+    }
+  }
+  return {
+    archivedAt: new Date().toISOString(),
+    timeframe,
+    reason: "decision timeframe changed",
+    totals: { trades, pnl: round(pnl, 4), fees: round(fees, 4), winRate: trades ? round((wins / trades) * 100, 1) : 0 },
+    agents,
+    equityCurve: (state.equityCurve || []).slice(-500),
+    decisions: (state.decisions || []).slice(0, 200),
+    orders: state.orders || [],
+  };
+}
+
 function migrate(state) {
   const fresh = freshState();
   const merged = { ...fresh, ...state, v: STATE_VERSION };
@@ -2048,12 +2081,37 @@ function migrate(state) {
   // the cursor is only meaningful for the timeframe that wrote it: a saved 15m
   // timestamp is not aligned to a 4H bar, so it can never match a 4H candle
   const cursorOffGrid = Object.values(merged.engine.lastCandle || {}).some((t) => !Number.isFinite(t) || t % INTERVAL_MS !== 0);
-  if (savedInterval !== INTERVAL || cursorOffGrid) {
-    merged.engine.interval = INTERVAL;
-    merged.engine.lastCandle = {};
-    merged.engine.processed = 0;
-    merged.engine.gaps = [];
-    merged.engine.replayCandles = 0;
+  // ledgerEra names the timeframe the live paper ledger belongs to. A save from an
+  // older era is archived once and the live numbers restart clean.
+  const savedEra = state.ledgerEra;
+  merged.ledgerEra = INTERVAL;
+  if (savedEra !== INTERVAL || cursorOffGrid) {
+    // The paper ledger belongs to the timeframe that produced it. Archiving it and
+    // starting clean keeps the live numbers honest: what you see is 4H only.
+    const previous = savedInterval || "15m";
+    const archive = archiveLedger(state, previous);
+    merged.archive = { last: archive, previous: (merged.archive && merged.archive.previous) || null };
+    merged.agents = {};
+    for (const a of AGENTS) merged.agents[a.id] = createAgentState(a.id, merged.settings.capitalPerAgent);
+    const total = merged.settings.capitalPerAgent * AGENTS.length;
+    merged.risk = createRiskState(total, Date.now());
+    merged.allocation = { current: allocateEvenly(Object.keys(merged.agents), total), lastRun: 0, log: [] };
+    merged.decisions = [];
+    merged.riskLog = [];
+    merged.orders = [];
+    merged.equityCurve = [];
+    merged.stats = { ...fresh.stats, boots: merged.stats.boots || 0, agentStats: {}, archiveNote: `تبديل الإطار: ${previous} → ${INTERVAL}` };
+    merged.engine = {
+      ...merged.engine,
+      interval: INTERVAL,
+      lastCandle: {},
+      processed: 0,
+      gaps: [],
+      replayCandles: 0,
+      previousTimeframe: previous,
+      timeframeChangedAt: Date.now(),
+      archiveTrades: archive.totals.trades,
+    };
   }
   merged.orders = Array.isArray(state.orders) ? state.orders : [];
   merged.proposals = Array.isArray(state.proposals) ? state.proposals : [];
@@ -3443,7 +3501,7 @@ export function pageScanner(v) {
 ~~~
 
 
-## `src/pages2.js` (345 سطر)
+## `src/pages2.js` (347 سطر)
 
 ~~~js
 // ===== pages2.js — risk, learning, docs, settings =====
@@ -3752,9 +3810,11 @@ export function pageSettings(v) {
       <div class="row wrap" style="gap:8px">
         <button class="btn sm" id="btnExport">تصدير نسخة (JSON)</button>
         <button class="btn sm" id="btnImport">استيراد نسخة</button>
+        ${v.timeframeChange || v.archive ? `<button class="btn sm" id="btnArchive">تنزيل أرشيف الإطار السابق (JSON)</button>` : ""}
         <input type="file" id="fileImport" accept="application/json" style="display:none">
       </div>
       <div class="hint">النسخة فيها كل شي: المحافظ، الصفقات، القرارات، السجلات. كتقدر ترجعها فأي تليفون.</div>
+      ${v.timeframeChange ? `<div class="hint">الأرقام الحالية بدات من جديد على ${esc(v.timeframeChange.to)}. الصفقات القديمة (${v.timeframeChange.archivedTrades} صفقة على ${esc(v.timeframeChange.from)}) محفوظة فالأرشيف وماشي محسوبة فالأرقام الحية.</div>` : ""}
     </div>
   </div>
 
@@ -3931,7 +3991,7 @@ export function totalEquity(agentStates, prices) {
 ~~~
 
 
-## `src/render.js` (269 سطر)
+## `src/render.js` (279 سطر)
 
 ~~~js
 // ===== render.js — shell, routing, charts and event wiring =====
@@ -4144,6 +4204,16 @@ export function initEvents() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `neural-trader-x-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      return;
+    }
+    if (e.target.closest("#btnArchive")) {
+      const payload = engine.state.archive?.last || { note: "ما كاينش أرشيف" };
+      const blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ntx-archive-${payload.timeframe || "old"}-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       return;
@@ -4526,7 +4596,7 @@ export function importState(text) {
 ~~~
 
 
-## `src/ui.js` (313 سطر)
+## `src/ui.js` (314 سطر)
 
 ~~~js
 // ===== ui.js (part 1) — shell, the two hands, home page =====
@@ -4663,6 +4733,7 @@ export function statusStrip(v) {
         <span class="pill">المصدر: ${esc(src?.label || v.source || "—")}</span>
         <span class="pill">آخر شمعة: ${v.lastCandleTime ? hhmm(v.lastCandleTime) : "—"}</span>
         ${v.risk?.halted ? `<span class="pill bad">⛔ ${esc(v.risk.haltKind === "daily" ? "توقف يومي" : v.risk.haltKind === "drawdown" ? "توقف تراجع" : "متوقف")}</span>` : ""}
+        ${v.timeframeChange ? `<span class="pill warn" title="الأرقام بدات من جديد على ${esc(v.timeframeChange.to)}">إطار جديد: ${esc(v.timeframeChange.to)} · أرشيف ${v.timeframeChange.archivedTrades} صفقة ${esc(v.timeframeChange.from)}</span>` : ""}
       </div>
       <div class="tiny dim">${v.engineStats.processed.toLocaleString("en-US")} شمعة معالجة · ${v.engineStats.candlesLoaded} عملة · ${v.engineStats.liveTicks} تحديث لحظي</div>
     </div>
