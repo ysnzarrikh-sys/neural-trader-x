@@ -937,13 +937,13 @@ export function drawHeat(canvas, rows) {
 ~~~
 
 
-## `src/engine.js` (1113 سطر)
+## `src/engine.js` (1124 سطر)
 
 ~~~js
 // ===== engine.js — the tick loop that ties everything together =====
 // PAPER TRADING ONLY. Nothing in this file can reach a real exchange order endpoint.
 
-import { SYMBOLS, INTERVAL_MS, probeSources, fetchHistory, fetchTickers, fetchDepth, fetchCrossPrices, fetchSentiment, fngAt, fundingAt, ADAPTER_ORDER, ADAPTERS } from "./market.js";
+import { SYMBOLS, INTERVAL, INTERVAL_MS, probeSources, fetchHistory, fetchTickers, fetchDepth, fetchCrossPrices, fetchSentiment, fngAt, fundingAt, ADAPTER_ORDER, ADAPTERS } from "./market.js";
 import { computeSeries } from "./indicators.js";
 import { AGENTS, detectRegime } from "./agents.js";
 import { orchestrate } from "./orchestrator.js";
@@ -988,7 +988,7 @@ export function freshState() {
     agents,
     risk: createRiskState(total, now),
     allocation: { current: allocateEvenly(Object.keys(agents), total), lastRun: 0, log: [] },
-    engine: { lastCandle: {}, processed: 0, mode: "paper", gaps: [], lastLiveAt: null, replayCandles: 0 },
+    engine: { lastCandle: {}, processed: 0, mode: "paper", gaps: [], lastLiveAt: null, replayCandles: 0, interval: INTERVAL },
     decisions: [],
     riskLog: [],
     orders: [],
@@ -2041,6 +2041,17 @@ function migrate(state) {
       : d
   );
   merged.engine = { ...fresh.engine, ...(state.engine || {}) };
+  // A saved candle cursor only means something for the timeframe that wrote it.
+  // When the decision timeframe changes (15m → 4H), the old cursor would block
+  // every new candle until one opens after it, so the replay starts clean.
+  const savedInterval = state.engine && state.engine.interval;
+  if (savedInterval !== INTERVAL) {
+    merged.engine.interval = INTERVAL;
+    merged.engine.lastCandle = {};
+    merged.engine.processed = 0;
+    merged.engine.gaps = [];
+    merged.engine.replayCandles = 0;
+  }
   merged.orders = Array.isArray(state.orders) ? state.orders : [];
   merged.proposals = Array.isArray(state.proposals) ? state.proposals : [];
   merged.riskLog = Array.isArray(state.riskLog) ? state.riskLog : [];
@@ -2575,7 +2586,7 @@ export function learningSummary(learnings) {
 ~~~
 
 
-## `src/market.js` (356 سطر)
+## `src/market.js` (379 سطر)
 
 ~~~js
 // ===== market.js — public market data with automatic source failover =====
@@ -2625,6 +2636,28 @@ function withTimeout(promise, ms, fallback = null) {
     new Promise((resolve) => setTimeout(() => resolve(fallback), ms)),
   ]);
 }
+
+
+// A fallback venue that cannot serve our bar size must not silently change the
+// timeframe: fetch the finest bar it offers and aggregate up to INTERVAL_MS.
+function resample(rows, ms = INTERVAL_MS) {
+  const buckets = new Map();
+  for (const r of rows) {
+    const b = Math.floor(r.t / ms) * ms;
+    const cur = buckets.get(b);
+    if (!cur) buckets.set(b, { t: b, o: r.o, h: r.h, l: r.l, c: r.c, v: r.v });
+    else {
+      cur.h = Math.max(cur.h, r.h);
+      cur.l = Math.min(cur.l, r.l);
+      cur.c = r.c;
+      cur.v += r.v;
+    }
+  }
+  return [...buckets.values()].sort((a, b) => a.t - b.t);
+}
+
+const BAR_MINUTES = Math.round(INTERVAL_MS / 60000);
+export const __resampleForTest = resample;
 
 function normalise(rows) {
   // rows: [{t,o,h,l,c,v}] ascending, closed candles only
@@ -2702,7 +2735,7 @@ const bybit = {
   quoteLabel: "USDT",
   pair: (s) => `${s.base}USDT`,
   async klines(sym, limit = 300) {
-    const d = await jget(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${bybit.pair(sym)}&interval=15&limit=${Math.min(limit, 1000)}`);
+    const d = await jget(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${bybit.pair(sym)}&interval=${Math.min(BAR_MINUTES, 1440)}&limit=${Math.min(limit, 1000)}`);
     if (d.retCode !== 0) throw new Error("bybit " + d.retMsg);
     const rows = d.result.list.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
     return normalise(rows);
@@ -2733,10 +2766,11 @@ const coinbase = {
   quoteLabel: "USD",
   pair: (s) => `${s.base}-USD`,
   async klines(sym, limit = 300) {
-    const d = await jget(`https://api.exchange.coinbase.com/products/${coinbase.pair(sym)}/candles?granularity=900`);
+    // Coinbase has no 4H granularity: take 1h and aggregate to the decision bar
+    const d = await jget(`https://api.exchange.coinbase.com/products/${coinbase.pair(sym)}/candles?granularity=3600`);
     if (!Array.isArray(d)) throw new Error("coinbase candles");
     const rows = d.map((r) => ({ t: r[0] * 1000, o: r[3], h: r[2], l: r[1], c: r[4], v: r[5] }));
-    return normalise(rows).slice(-limit);
+    return resample(normalise(rows)).slice(-limit);
   },
   async tickers(symbols) {
     const out = {};
@@ -2762,7 +2796,7 @@ const kraken = {
   quoteLabel: "USD",
   pair: (s) => `${KRAKEN_NAMES[s.base] || s.base}USD`,
   async klines(sym, limit = 300) {
-    const d = await jget(`https://api.kraken.com/0/public/OHLC?pair=${kraken.pair(sym)}&interval=15`);
+    const d = await jget(`https://api.kraken.com/0/public/OHLC?pair=${kraken.pair(sym)}&interval=${Math.min(BAR_MINUTES, 1440)}`);
     if (d.error?.length) throw new Error("kraken " + d.error[0]);
     const key = Object.keys(d.result).find((k) => k !== "last");
     if (!key) throw new Error("kraken pair");
