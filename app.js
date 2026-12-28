@@ -1151,6 +1151,7 @@
   var CHOP_THRESHOLD = 0.66;
   var MIN_STRENGTH = 0.35;
   var MAX_COST_RATIO = 0.1;
+  var MAX_PER_AGENT_PER_CANDLE = 4;
   function agentPerformance(agentSnapshot2) {
     if (!agentSnapshot2 || !agentSnapshot2.trades) return { score: 0.5, note: "\u0628\u0644\u0627 \u0633\u062C\u0644 \u2192 \u0645\u062D\u0627\u064A\u062F" };
     const { pf, winRate, trades } = agentSnapshot2;
@@ -1276,8 +1277,13 @@
         });
         continue;
       }
-      if (accepted.length >= 2) {
-        decisions.push({ ...base, accepted: false, text: "\u062A\u062C\u0627\u0648\u0632 \u0633\u0642\u0641 \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u0627\u0644\u0645\u0633\u0645\u0648\u062D \u0641\u0647\u0627\u062F \u0627\u0644\u0634\u0645\u0639\u0629 (2)." });
+      const mine = accepted.filter((a) => a.agentId === s.agentId).length;
+      if (mine >= MAX_PER_AGENT_PER_CANDLE) {
+        decisions.push({
+          ...base,
+          accepted: false,
+          text: `\u062A\u062C\u0627\u0648\u0632 \u0633\u0642\u0641 \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u062F\u064A\u0627\u0644 \u0627\u0644\u0648\u0643\u064A\u0644 \u0641\u0647\u0627\u062F \u0627\u0644\u0634\u0645\u0639\u0629 (${MAX_PER_AGENT_PER_CANDLE}).`
+        });
         continue;
       }
       accepted.push({ ...s, decision: base, decisionId: base.id });
@@ -1395,7 +1401,9 @@
     corrProfile,
     lastCandleTime,
     now,
-    returnsBySymbol
+    returnsBySymbol,
+    bookEquity,
+    bookCash
   }) {
     const checks = [];
     const push = (name, pass, detail) => checks.push({ name, pass, detail });
@@ -1434,11 +1442,13 @@
     push("\u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u062E\u0633\u0627\u0626\u0631", streak < 3, streak >= 3 ? `${streak} \u062E\u0633\u0627\u0626\u0631 \u0645\u062A\u062A\u0627\u0644\u064A\u0629 \u2192 \u0627\u0633\u062A\u0631\u0627\u062D\u0629` : "\u0633\u0644\u064A\u0645");
     const failed = checks.filter((c) => !c.pass);
     if (failed.length) return { approved: false, sizeQuote: 0, checks, reason: failed.map((c) => `${c.name}: ${c.detail}`).join(" \xB7 ") };
-    const riskAmount = agentEquity2 * r.perTradePct / 100;
+    const sizingEquity = bookEquity ?? agentEquity2;
+    const riskAmount = sizingEquity * r.perTradePct / 100;
     const stopDist = Math.abs(signal.entry - signal.stop);
     let qty = stopDist > 0 ? riskAmount / stopDist : 0;
     let notional = qty * signal.entry;
-    const maxNotional = Math.min(agentEquity2 * r.maxPositionPct / 100, agentState.cash * 0.98);
+    const sizingCash = bookCash ?? agentState.cash;
+    const maxNotional = Math.min(sizingEquity * r.maxPositionPct / 100, sizingCash * 0.98);
     if (notional > maxNotional) {
       notional = maxNotional;
       qty = notional / signal.entry;
@@ -1529,10 +1539,6 @@
       memory: { streak: 0, lastLossAt: 0, recentResults: [] }
     };
   }
-  function positionMarketValue(pos, price) {
-    if (pos.kind === "spread") return 0;
-    return pos.side === "long" ? pos.qty * price : -pos.qty * price;
-  }
   function positionUnrealized(pos, price) {
     if (pos.kind === "spread") {
       const curNet = pos.curNetPct ?? pos.entryNetPct;
@@ -1542,13 +1548,15 @@
     return (pos.entryPrice - price) * pos.qty;
   }
   function agentEquity(as, prices) {
-    let eq = as.cash;
+    const base = as.capitalBase ?? as.initial ?? 0;
+    const realized = sum((as.trades || []).map((t) => t.pnl || 0));
+    let unreal = 0;
+    let openFees = 0;
     for (const p of as.positions) {
-      const px = prices[p.sym] ?? p.entryPrice;
-      eq += positionMarketValue(p, px);
-      if (p.kind === "spread") eq += positionUnrealized(p, px);
+      unreal += positionUnrealized(p, prices[p.sym] ?? p.entryPrice);
+      openFees += p.entryFee || 0;
     }
-    return eq;
+    return base + realized + unreal - openFees;
   }
   function agentUnrealized(as, prices) {
     return sum(as.positions.map((p) => positionUnrealized(p, prices[p.sym] ?? p.entryPrice)));
@@ -1663,14 +1671,15 @@
     const f = slipBps / 1e4;
     return side === "long" ? price * (1 + f) : price * (1 - f);
   }
-  function openPosition({ agentState, signal, sizeQuote, refPrice, depth, now, mode, feeBps = FEE_BPS, regime }) {
+  function openPosition({ agentState, book, signal, sizeQuote, refPrice, depth, now, mode, feeBps = FEE_BPS, regime }) {
     const est = estimateFill(depth, signal.side, sizeQuote);
     const fillPrice = est.bookUsed ? est.price : applySlip(refPrice, signal.side, est.slipBps);
     const fee = sizeQuote * feeBps / 1e4;
     const qty = sizeQuote / fillPrice;
     const required = signal.side === "long" ? sizeQuote + fee : sizeQuote * 0.2 + fee;
-    if (agentState.cash < required) {
-      return { ok: false, error: "\u0627\u0644\u0631\u0635\u064A\u062F \u0645\u0627 \u0643\u0627\u0641\u064A\u0634", need: required, have: agentState.cash };
+    const cash = book ? book.cash : agentState.cash;
+    if (cash < required) {
+      return { ok: false, error: "\u0627\u0644\u0631\u0635\u064A\u062F \u0645\u0627 \u0643\u0627\u0641\u064A\u0634", need: required, have: cash };
     }
     const pos = {
       id: uid("pos"),
@@ -1700,11 +1709,13 @@
     if (pos.kind === "spread") {
       pos.entryVenues = { buy: signal.meta?.buyVenue, sell: signal.meta?.sellVenue };
     }
-    agentState.cash += (signal.side === "long" ? -sizeQuote : sizeQuote) - fee;
+    const delta = (signal.side === "long" ? -sizeQuote : sizeQuote) - fee;
+    if (book) book.cash += delta;
+    else agentState.cash += delta;
     agentState.positions.push(pos);
     return { ok: true, position: pos, fillPrice, slipBps: pos.slipBps };
   }
-  function closePosition({ agentState, pos, refPrice, depth, now, exitReason, feeBps = FEE_BPS, exitNetPct }) {
+  function closePosition({ agentState, book, pos, refPrice, depth, now, exitReason, feeBps = FEE_BPS, exitNetPct }) {
     let exitPrice = refPrice, slipBps = 0, bookUsed = false;
     if (pos.kind === "spread") {
       exitPrice = refPrice;
@@ -1726,7 +1737,9 @@
     }
     const fees = pos.entryFee + exitFee;
     const pnl = gross - fees;
-    agentState.cash += (pos.side === "long" ? pos.notional : -pos.notional) + gross - exitFee;
+    const back = (pos.side === "long" ? pos.notional : -pos.notional) + gross - exitFee;
+    if (book) book.cash += back;
+    else agentState.cash += back;
     agentState.positions = agentState.positions.filter((p) => p.id !== pos.id);
     const trade = {
       id: pos.id,
@@ -2063,7 +2076,10 @@
   function freshState() {
     const settings = defaultSettings();
     const agents = {};
-    for (const a of AGENTS) agents[a.id] = createAgentState(a.id, settings.capitalPerAgent);
+    for (const a of AGENTS) {
+      agents[a.id] = createAgentState(a.id, settings.capitalPerAgent);
+      agents[a.id].cash = 0;
+    }
     const total = settings.capitalPerAgent * AGENTS.length;
     const now = Date.now();
     return {
@@ -2074,6 +2090,8 @@
       agents,
       risk: createRiskState(total, now),
       allocation: { current: allocateEvenly(Object.keys(agents), total), lastRun: 0, log: [] },
+      // one hundred-dollar book; the ten agents are strategies on it, not ten wallets
+      book: { cash: settings.capitalPerAgent * AGENTS.length, opened: now },
       engine: { lastCandle: {}, processed: 0, mode: "paper", gaps: [], lastLiveAt: null, replayCandles: 0, interval: INTERVAL },
       decisions: [],
       riskLog: [],
@@ -2296,6 +2314,12 @@
       for (const sym of Object.keys(this.series)) out[sym] = this.series[sym].returns;
       return out;
     }
+    // the whole book: cash plus what the open positions are worth right now
+    bookEquity() {
+      let eq = this.state.book ? this.state.book.cash : 0;
+      for (const as of Object.values(this.state.agents)) eq += agentEquity(as, this.prices) - (as.capitalBase ?? as.initial ?? 0);
+      return eq;
+    }
     openPositions() {
       const out = [];
       for (const as of Object.values(this.state.agents)) for (const p of as.positions) out.push(p);
@@ -2388,6 +2412,7 @@
           if (!hit) continue;
           const trade = closePosition({
             agentState: as,
+            book: this.state.book,
             pos,
             refPrice: hit.price,
             depth: this.depth[sym] || null,
@@ -2432,6 +2457,8 @@
         signal,
         agentState: as,
         agentEquity: eq,
+        bookEquity: this.bookEquity(),
+        bookCash: this.state.book?.cash ?? 0,
         prices: this.prices,
         openPositions: open,
         corrWithOpen: corr,
@@ -2464,6 +2491,7 @@
       }
       const r = openPosition({
         agentState: as,
+        book: this.state.book,
         signal: sig,
         sizeQuote: res.sizeQuote,
         refPrice: this.prices[signal.sym] ?? sig.entry,
@@ -2594,6 +2622,8 @@
         agentEquity: agentEquity(as, this.prices),
         prices: this.prices,
         openPositions: this.openPositions(),
+        bookEquity: this.bookEquity(),
+        bookCash: this.state.book?.cash ?? 0,
         corrWithOpen: correlationWithOpen(signal, this.openPositions(), this.returnsMap()),
         corrProfile: correlationProfile(signal, this.openPositions(), this.returnsMap()),
         lastCandleTime: this.lastCandleTime(),
@@ -2608,6 +2638,7 @@
       }
       const r = openPosition({
         agentState: as,
+        book: this.state.book,
         signal,
         sizeQuote: Math.min(res.sizeQuote, o.sizeQuote),
         refPrice: price,
@@ -2671,15 +2702,13 @@
       for (const ch of changes) {
         const donor = this.state.agents[ch.from];
         const recv = this.state.agents[ch.to];
-        const free = Math.max(0, donor.cash - 1);
+        const free = Math.max(0, (donor.capitalBase ?? donor.initial ?? 0) - 1);
         const amount = Math.min(ch.amount, free);
         if (amount < 0.05) {
           this.state.allocation.log.push({ t: now, text: `\u062A\u062D\u0648\u064A\u0644 ${ch.from} \u2192 ${ch.to} \u0645\u0624\u062C\u0644: \u0627\u0644\u0631\u0635\u064A\u062F \u0627\u0644\u062D\u0631 ${free.toFixed(2)}$.` });
           continue;
         }
-        donor.cash -= amount;
         donor.capitalBase = Math.max(0.01, (donor.capitalBase || donor.initial) - amount);
-        recv.cash += amount;
         recv.capitalBase = (recv.capitalBase || recv.initial) + amount;
         applied.push({ t: now, from: ch.from, to: ch.to, amount: round(amount, 2), reason: ch.reason });
         this.state.allocation.log.push({ t: now, text: ch.reason });
@@ -2854,6 +2883,7 @@
           if (!hit) continue;
           const trade = closePosition({
             agentState: as,
+            book: this.state.book,
             pos,
             refPrice: hit.price,
             depth: this.depth[pos.sym] || null,
@@ -2990,8 +3020,9 @@
       this.state = freshState();
       this.state.settings = { ...keepSettings, risk: clampRisk(keepSettings.risk) };
       const total = capital * AGENTS.length;
+      this.state.book = { cash: total, opened: this.clock() };
       for (const as of Object.values(this.state.agents)) {
-        as.cash = capital;
+        as.cash = 0;
         as.capitalBase = capital;
         as.initial = capital;
       }
