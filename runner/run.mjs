@@ -7,10 +7,12 @@ import { readFile, writeFile, appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { Engine } from "../src/engine.js";
 import { INTERVAL } from "../src/market.js";
+import { slimState, annotateGap } from "./slim.mjs";
 
 const STATE_PATH = process.env.NTX_STATE || "data/state.json";
 const RUNS_PATH = process.env.NTX_RUNS || "data/runs.jsonl";
 const SUMMARY_PATH = process.env.NTX_SUMMARY || "data/summary.json";
+const ARCHIVE_PATH = process.env.NTX_ARCHIVE || "data/archive.json";
 
 const run = {
   startedAt: new Date().toISOString(),
@@ -48,6 +50,16 @@ try {
   if (!engine.primary) throw new Error("ما كاين حتى مصدر داتا كيجاوب");
   run.source = engine.primary;
   const st = engine.state;
+  // the archived ledger lives in the repo, not only in a browser profile
+  // the archived ledger lives in the repo; data/archive.json is the working copy,
+  // logs/paper-15m-archive.json is the original committed record
+  const readJson = async (p) => JSON.parse((await readFile(p, "utf8").catch(() => "null")) || "null");
+  const archiveFile = (await readJson(ARCHIVE_PATH)) || (await readJson("logs/paper-15m-archive.json"));
+  const fileTrades = archiveFile?.totals?.trades || 0;
+  const stateTrades = st.archive?.last?.totals?.trades || 0;
+  // the file wins only when it holds a real ledger the state has lost (or never had)
+  if (archiveFile && fileTrades > stateTrades) st.archive = { ...(st.archive || {}), last: archiveFile };
+  const gapNote = annotateGap(st);
   const decisions = st.decisions || [];
   const fresh = decisions.slice(0, Math.max(0, decisions.length - before.decisions));
   run.candle = st.engine?.lastCandle ? new Date(Math.max(...Object.values(st.engine.lastCandle))).toISOString() : null;
@@ -62,13 +74,8 @@ try {
   run.reason = run.status === "idle" ? "ما كاينش شمعة 4H جديدة مسدودة من آخر تشغيل" : null;
 
   await mkdir(dirname(STATE_PATH), { recursive: true });
-  const slim = {
-    ...st,
-    equityCurve: (st.equityCurve || []).slice(-400),
-    decisions: (st.decisions || []).slice(0, 300),
-    riskLog: (st.riskLog || []).slice(0, 200),
-  };
-  await writeFile(STATE_PATH, JSON.stringify(slim));
+  await writeFile(STATE_PATH, JSON.stringify(slimState(st)));
+  if ((st.archive?.last?.totals?.trades || 0) > 0) await writeFile(ARCHIVE_PATH, JSON.stringify(st.archive.last, null, 1));
   await writeFile(SUMMARY_PATH, JSON.stringify({
     updatedAt: new Date().toISOString(),
     interval: INTERVAL,
@@ -80,6 +87,10 @@ try {
     opened: run.opened,
     rejected: run.rejected,
     openOrders: run.orders,
+    archiveTrades: st.archive?.last?.totals?.trades ?? 0,
+    decisionLogFrom: (st.decisions || [])[0]?.t ? new Date((st.decisions || [])[0].t).toISOString() : null,
+    decisionLogTo: (st.decisions || [])[st.decisions.length - 1]?.t ? new Date(st.decisions[st.decisions.length - 1].t).toISOString() : null,
+    logGap: gapNote ? gapNote.text.slice(0, 200) : null,
     status: run.status,
     lastError: engine.lastError || null,
   }, null, 1));
