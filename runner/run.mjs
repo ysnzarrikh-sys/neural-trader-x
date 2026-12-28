@@ -70,8 +70,8 @@ try {
   run.orders = (st.orders || []).filter((o) => o.status === "open").length;
   run.trades = Object.values(st.agents || {}).reduce((a, x) => a + ((x.trades || []).length), 0);
   run.equity = view?.totals?.equity ?? null;
-  run.status = fresh.length || run.trades !== before.trades ? "traded" : "idle";
-  run.reason = run.status === "idle" ? "ما كاينش شمعة 4H جديدة مسدودة من آخر تشغيل" : null;
+  run.status = run.accepted > 0 || run.trades !== before.trades ? "traded" : "idle";
+  run.reason = run.status === "idle" ? (fresh.length ? "شمعة معالجة بلا قرار مقبول (غير ملاحظات)" : "ما كاينش شمعة 4H جديدة مسدودة من آخر تشغيل") : null;
 
   await mkdir(dirname(STATE_PATH), { recursive: true });
   await writeFile(STATE_PATH, JSON.stringify(slimState(st)));
