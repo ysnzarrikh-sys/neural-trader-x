@@ -4323,7 +4323,7 @@
         <input type="file" id="fileImport" accept="application/json" style="display:none">
       </div>
       <div class="hint">\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0634\u064A: \u0627\u0644\u0645\u062D\u0627\u0641\u0638\u060C \u0627\u0644\u0635\u0641\u0642\u0627\u062A\u060C \u0627\u0644\u0642\u0631\u0627\u0631\u0627\u062A\u060C \u0627\u0644\u0633\u062C\u0644\u0627\u062A. \u0643\u062A\u0642\u062F\u0631 \u062A\u0631\u062C\u0639\u0647\u0627 \u0641\u0623\u064A \u062A\u0644\u064A\u0641\u0648\u0646.</div>
-      ${v.timeframeChange ? `<div class="hint">\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0628\u062F\u0627\u062A \u0645\u0646 \u062C\u062F\u064A\u062F \u0639\u0644\u0649 ${esc3(v.timeframeChange.to)}. \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u0627\u0644\u0642\u062F\u064A\u0645\u0629 (${v.timeframeChange.archivedTrades} \u0635\u0641\u0642\u0629 \u0639\u0644\u0649 ${esc3(v.timeframeChange.from)}) \u0645\u062D\u0641\u0648\u0638\u0629 \u0641\u0627\u0644\u0623\u0631\u0634\u064A\u0641 \u0648\u0645\u0627\u0634\u064A \u0645\u062D\u0633\u0648\u0628\u0629 \u0641\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062D\u064A\u0629.</div>` : ""}
+      ${v.timeframeChange ? `<div class="hint">\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0628\u062F\u0627\u062A \u0645\u0646 \u062C\u062F\u064A\u062F \u0639\u0644\u0649 ${esc3(v.timeframeChange.to)}. \u0627\u0644\u0635\u0641\u0642\u0627\u062A \u0627\u0644\u0642\u062F\u064A\u0645\u0629 (${v.archive?.last?.totals?.trades ?? v.timeframeChange.archivedTrades} \u0635\u0641\u0642\u0629 \u0639\u0644\u0649 ${esc3(v.timeframeChange.from)}) \u0645\u062D\u0641\u0648\u0638\u0629 \u0641\u0627\u0644\u0623\u0631\u0634\u064A\u0641 \u0648\u0645\u0627\u0634\u064A \u0645\u062D\u0633\u0648\u0628\u0629 \u0641\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062D\u064A\u0629.</div>` : ""}
     </div>
   </div>
 
@@ -4331,7 +4331,7 @@
     <h3>\u0627\u0644\u0645\u0646\u0635\u0629</h3>
     <div class="grid g4">
       <div><div class="label tiny dim">\u0627\u0644\u0648\u0636\u0639</div><div class="bold">PAPER TRADING</div></div>
-      <div><div class="label tiny dim">\u0627\u0644\u0634\u0645\u0639\u0629</div><div class="bold num">15m</div></div>
+      <div><div class="label tiny dim">\u0627\u0644\u0634\u0645\u0639\u0629</div><div class="bold num">${esc3(v.timeframe || "4H")}</div></div>
       <div><div class="label tiny dim">\u0627\u0644\u0639\u0645\u0644\u0627\u062A</div><div class="bold num">${v.engineStats.universe.length}</div></div>
       <div><div class="label tiny dim">\u0628\u062F\u0627</div><div class="bold tiny">${dateTime(v.engineStats.startedAt)}</div></div>
     </div>
