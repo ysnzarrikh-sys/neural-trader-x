@@ -1,14 +1,14 @@
 {
- "updatedAt": "2026-12-28T00:45:41.687Z",
+ "updatedAt": "2026-12-28T01:58:56.746Z",
  "interval": "4H",
  "source": "okx",
  "candle": "2026-12-27T20:00:00.000Z",
- "equity": 99.58817812633109,
+ "equity": 99.59851081758305,
  "trades": 28,
- "accepted": 1,
- "opened": 1,
+ "accepted": 0,
+ "opened": 0,
  "rejected": 0,
  "openOrders": 2,
- "status": "traded",
+ "status": "idle",
  "lastError": null
 }
