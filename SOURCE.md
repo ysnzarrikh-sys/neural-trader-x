@@ -558,13 +558,13 @@ export function allocateEvenly(agentIds, totalCapital) {
 ~~~
 
 
-## `src/app.js` (105 سطر)
+## `src/app.js` (157 سطر)
 
 ~~~js
 // ===== app.js — boot, timers, visibility =====
 
 import { Engine } from "./engine.js";
-import { createLocalStorageStore } from "./store.js";
+import { createLocalStorageStore, saveMirror } from "./store.js";
 import { attachEngine, render, initEvents } from "./render.js";
 
 const LIVE_TICK_MS = 15000;
@@ -598,39 +598,91 @@ engine.on(() => {
 
 // The scheduled runner (GitHub Actions) owns the ledger when it is available:
 // the page then only displays it, so the numbers keep moving with the phone off.
+// Three outcomes, and they are never confused: ok / missing / error.
 async function loadScheduledState() {
+  const bust = `ts=${Date.now()}`;
+  let summaryRes, stateRes;
   try {
-    const res = await fetch(`data/summary.json?ts=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    const summary = await res.json();
-    const st = await fetch(`data/state.json?ts=${Date.now()}`, { cache: "no-store" });
-    if (!st.ok) return null;
-    const state = await st.json();
-    if (!state || !state.agents) return null;
-    return { summary, state };
+    summaryRes = await fetch(`data/summary.json?${bust}`, { cache: "no-store" });
+    stateRes = await fetch(`data/state.json?${bust}`, { cache: "no-store" });
   } catch (e) {
-    return null;
+    return { kind: "error", reason: "الشبكة ما جاوباتش ملي حاولت نجيب السجل المجدول." };
   }
+  if (summaryRes.status === 404 && stateRes.status === 404) return { kind: "missing" };
+  if (!summaryRes.ok || !stateRes.ok) {
+    return { kind: "error", reason: `السجل المجدول ما تحملش (summary ${summaryRes.status} · state ${stateRes.status}).` };
+  }
+  try {
+    const summary = await summaryRes.json();
+    const state = await stateRes.json();
+    if (!state || !state.agents) return { kind: "error", reason: "السجل المجدول واصل ولكن ما فيهش محافظ — الملف مخربق." };
+    return { kind: "ok", summary, state };
+  } catch (e) {
+    return { kind: "error", reason: "السجل المجدول واصل ولكن ما قدرتش نقراه (JSON مكسور)." };
+  }
+}
+
+// A failed load must say so. Old local numbers that look live are worse than an error.
+function showLoadFailure(reason) {
+  const el = document.getElementById("app");
+  if (!el) return;
+  el.innerHTML = `
+  <div style="min-height:100vh;display:grid;place-items:center;padding:24px">
+    <div style="max-width:440px;text-align:center">
+      <div class="brand-mark" style="margin:0 auto 14px;width:46px;height:46px;font-size:19px">N</div>
+      <div style="font-weight:800;letter-spacing:.08em;font-size:16px">NEURAL TRADER X</div>
+      <div class="errbox" style="margin-top:14px;text-align:right"><b>ما قدرتش نجيب السجل المجدول.</b><br>${reason}<br>الأرقام اللي فهاد التيليفون ماشي هي الأرقام الحية — ما بغيتش نوريك أرقام قديمة كأنها جديدة.</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:14px">
+        <button class="btn primary" id="btnRetryCloud">عاود المحاولة</button>
+        <button class="btn" id="btnForceLocal">شغّل المحرك المحلي (بلا سجل مجدول)</button>
+      </div>
+      <div class="hint" style="margin-top:14px">PAPER TRADING · بلا مفاتيح · بلا فلوس حقيقية</div>
+    </div>
+  </div>`;
+  document.getElementById("btnRetryCloud")?.addEventListener("click", () => location.reload());
+  document.getElementById("btnForceLocal")?.addEventListener("click", () => {
+    if (confirm("غادي تشغل المحرك فهاد التيليفون بوحدو، والأرقام ماشي من السجل المجدول. متأكد؟")) {
+      engine.localOnly = true;
+      startLocal();
+    }
+  });
 }
 
 async function start() {
   splash("كنجيب داتا السوق وكندير إعادة تشغيل الشموع…");
   const scheduled = await loadScheduledState();
-  if (scheduled) {
+  if (scheduled.kind === "error") {
+    showLoadFailure(scheduled.reason);
+    return;
+  }
+  if (scheduled.kind === "ok") {
     try {
       const view = await engine.hydrate(scheduled.state);
+      saveMirror(scheduled.state); // its own key; the local wallet is never touched
       render({ ...view, scheduled: scheduled.summary });
       setInterval(async () => {
-        try {
-          const again = await loadScheduledState();
-          if (again) render({ ...(await engine.hydrate(again.state)), scheduled: again.summary });
-        } catch (e) { /* keep showing the last known ledger */ }
+        const again = await loadScheduledState();
+        if (again.kind !== "ok") {
+          showLoadFailure(again.reason || "التحديث الدوري ما قدرش يجيب السجل المجدول.");
+          return;
+        }
+        const v2 = await engine.hydrate(again.state);
+        saveMirror(again.state);
+        render({ ...v2, scheduled: again.summary });
       }, 5 * 60 * 1000);
       return;
     } catch (e) {
-      // fall through to the local engine rather than showing nothing
+      showLoadFailure("السجل المجدول واصل ولكن ما قدرتش نعرضو: " + (e && e.message ? e.message : e));
+      return;
     }
   }
+  // kind === "missing": no scheduled ledger published at all. Run locally, but say so.
+  await startLocal(true);
+}
+
+async function startLocal(noScheduledLedger = false) {
+  engine.localOnly = true;
+  engine.noScheduledLedger = !!noScheduledLedger;
   try {
     const view = await Promise.race([
       engine.boot(),
@@ -970,7 +1022,7 @@ export function drawHeat(canvas, rows) {
 ~~~
 
 
-## `src/engine.js` (1202 سطر)
+## `src/engine.js` (1206 سطر)
 
 ~~~js
 // ===== engine.js — the tick loop that ties everything together =====
@@ -1950,6 +2002,7 @@ export class Engine {
       this.tickerAt = this.clock();
     } catch (e) { /* marks stay at entry price; the ledger itself is untouched */ }
     this.hydrated = true;
+    this.readOnly = true; // displaying a ledger this device did not produce
     this.emit();
     return this.view();
   }
@@ -2030,6 +2083,9 @@ export class Engine {
       dataFresh: fresh.fresh,
       tickerAt: this.tickerAt || null,
       hydrated: !!this.hydrated,
+      readOnly: !!this.readOnly,
+      localOnly: !!this.localOnly,
+      noScheduledLedger: !!this.noScheduledLedger,
       sentiment: this.sentiment,
       expGate: this.expGate,
       settings: this.state.settings,
@@ -2101,7 +2157,7 @@ export function archiveLedger(state, timeframe) {
     totals: { trades, pnl: round(pnl, 4), fees: round(fees, 4), winRate: trades ? round((wins / trades) * 100, 1) : 0 },
     agents,
     equityCurve: (state.equityCurve || []).slice(-500),
-    decisions: (state.decisions || []).slice(0, 200),
+    decisions: (state.decisions || []).slice(-200),
     orders: state.orders || [],
   };
 }
@@ -3551,7 +3607,7 @@ export function pageScanner(v) {
 ~~~
 
 
-## `src/pages2.js` (347 سطر)
+## `src/pages2.js` (348 سطر)
 
 ~~~js
 // ===== pages2.js — risk, learning, docs, settings =====
@@ -3590,7 +3646,7 @@ export function pageRisk(v) {
         <div class="row between"><span class="dim">آخر تحديث سعر</span><span class="num tiny">${v.tickerAt ? timeAgo(v.tickerAt, v.now) : "—"}</span></div>
       </div>
       <div class="sep"></div>
-      <button class="btn ${v.settings.emergencyStop ? "primary" : "danger"}" id="btnEmergency" style="width:100%">
+      <button class="btn ${v.settings.emergencyStop ? "primary" : "danger"}" id="btnEmergency" ${v.readOnly ? "disabled" : ""} style="width:100%">
         ${v.settings.emergencyStop ? "حيّد الإيقاف الطارئ" : "⛔ إيقاف طارئ — وقّف كل الدخول"}
       </button>
       <div class="hint">الإيقاف الطارئ كيمنع أي دخول جديد فالحين. المراكز المفتوحة كتبقى كتتبع الهدف والوقف ديالها.</div>
@@ -3608,7 +3664,7 @@ export function pageRisk(v) {
         <div><label class="field">حد الارتباط</label><input type="number" id="r-corr" step="0.05" min="0.5" max="0.95" value="${r.corrThreshold}"></div>
         <div><label class="field">الرسوم (نقطة أساس لكل جهة)</label><input type="number" id="r-fee" step="1" min="0" max="50" value="${r.feeBps}"></div>
       </div>
-      <button class="btn primary" id="btnSaveRisk" style="margin-top:10px;width:100%">حفظ الحدود</button>
+      <button class="btn primary" id="btnSaveRisk" ${v.readOnly ? "disabled" : ""} style="margin-top:10px;width:100%">حفظ الحدود</button>
       <div class="hint">حتى لو زدتي فالرقم، النظام كيقصّو على السقف الصلب (${HARD_CAPS.perTradePct}% للصفقة، ${HARD_CAPS.dailyLossPct}% يومي، ${HARD_CAPS.maxDrawdownPct}% تراجع). الرافعة معطلة.</div>
     </div>
   </div>
@@ -3708,7 +3764,7 @@ export function pageLearning(v) {
           <div class="tiny dim" style="margin-top:4px">${esc(p.reason)}</div>
           ${p.sandbox ? `<div class="tiny dim2" style="margin-top:4px">اختبار خارج العينة: PF ${p.sandbox.osPF} · ${p.sandbox.osTrades} صفقة · نجاح ${p.sandbox.osWinRate}% · نتيجة ${p.sandbox.osNetPct}% · (داخل العينة PF ${p.sandbox.isPF} على ${p.sandbox.isTrades}) → ${esc(p.verdict)}</div>` : `<div class="tiny dim2" style="margin-top:4px">ما كانش داتا كافية للاختبار.</div>`}
           ${p.status === "pending" ? `<div class="row" style="gap:8px;margin-top:8px">
-            <button class="btn sm primary" data-approve="${p.id}">موافق، طبّق</button>
+            <button class="btn sm primary" data-approve="${p.id}" ${v.readOnly ? "disabled" : ""}>موافق، طبّق</button>
             <button class="btn sm ghost" data-reject="${p.id}">لا، خلّيها</button>
           </div>` : ""}
         </div>`).join("") : `<div class="dim small">ما كاينش اقتراحات دابا. النظام كيقترح فقط ملي كيشوف تراجع مؤكد بالداتا.</div>`}
@@ -3837,7 +3893,7 @@ export function pageSettings(v) {
       <input type="number" id="set-capital" step="1" min="1" max="1000" value="${v.settings.capitalPerAgent}">
       <div class="hint">10 وكلاء × المبلغ = إجمالي رأس المال الورقي. التغيير كيتم فـ"ريسيت" جديد.</div>
       <div class="row" style="gap:8px;margin-top:10px">
-        <button class="btn" id="btnCapital">طبّق على رأس المال</button>
+        <button class="btn" id="btnCapital" ${v.readOnly ? "disabled" : ""}>طبّق على رأس المال</button>
       </div>
       <div class="sep"></div>
       <label class="row" style="gap:8px">
@@ -3856,10 +3912,11 @@ export function pageSettings(v) {
       </select>
       <div class="hint">بدّل المصدر إلا كان اللي كتستعمل كيتبلوكا فالمغرب. المنصة كتبقى كتخدم بنفس الطريقة.</div>
       <div class="sep"></div>
+      ${v.readOnly ? `<div class="hint" style="margin-bottom:8px">هاد الشاشة كتعرض السجل المجدول (المحرك كيدور فـGitHub Actions). الأزرار اللي كتبدل السجل مطفيّة هنا، والمحفظة ديال هاد التيليفون ما تمسّاتش.</div>` : ""}
       <h3>النسخ الاحتياطي</h3>
       <div class="row wrap" style="gap:8px">
         <button class="btn sm" id="btnExport">تصدير نسخة (JSON)</button>
-        <button class="btn sm" id="btnImport">استيراد نسخة</button>
+        <button class="btn sm" id="btnImport" ${v.readOnly ? "disabled" : ""}>استيراد نسخة</button>
         ${v.timeframeChange || v.archive ? `<button class="btn sm" id="btnArchive">تنزيل أرشيف الإطار السابق (JSON)</button>` : ""}
         <input type="file" id="fileImport" accept="application/json" style="display:none">
       </div>
@@ -3887,7 +3944,7 @@ export function pageSettings(v) {
     ${v.gaps.length ? `<div class="warnbox" style="margin-top:8px">${v.gaps.slice(-3).map((g) => `${esc(g.sym)}: ${g.candles} شمعة (~${Math.round(g.candles * 15 / 60)} ساعة)`).join("<br>")}</div>` : ""}
     <div class="sep"></div>
     <div class="row wrap" style="gap:8px">
-      <button class="btn danger" id="btnReset">ريسيت كامل (بدا من جديد)</button>
+      <button class="btn danger" id="btnReset" ${v.readOnly ? "disabled" : ""}>ريسيت كامل (بدا من جديد)</button>
     </div>
     <div class="hint">الريسيت كيمسح المحافظ والصفقات والسجلات من هاد التليفون، وكيعاود يشغل المحرك من الشموع الحقيقية. ما كيمسحش أي حاجة عند المنصات — ما كاينش اتصال بهاديك.</div>
   </div>
@@ -4041,7 +4098,7 @@ export function totalEquity(agentStates, prices) {
 ~~~
 
 
-## `src/render.js` (279 سطر)
+## `src/render.js` (299 سطر)
 
 ~~~js
 // ===== render.js — shell, routing, charts and event wiring =====
@@ -4183,8 +4240,28 @@ function paintTests() {
 }
 
 // ---------- events ----------
+const MUTATING = "#btnEmergency,#btnSaveRisk,#btnCapital,#btnReset,#btnImport,[data-approve],[data-cancel]";
+
+function readOnlyNotice() {
+  const old = document.getElementById("ro-toast");
+  if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "ro-toast";
+  el.setAttribute("role", "status");
+  el.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:92vw;background:#1b2330;border:1px solid #2d3a4d;color:#e7edf5;padding:10px 14px;border-radius:12px;font-size:13px;z-index:9999;text-align:center;line-height:1.5";
+  el.textContent = "هاد الشاشة كتعرض السجل المجدول فقط — ما كتعدلش فالتيليفون. المحرك كيدور فـGitHub Actions.";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
 export function initEvents() {
   document.addEventListener("click", async (e) => {
+    if (engine?.readOnly && e.target.closest(MUTATING)) {
+      e.preventDefault();
+      e.stopPropagation();
+      readOnlyNotice();
+      return;
+    }
     const tabBtn = e.target.closest("[data-tab]");
     if (tabBtn) {
       S.tab = tabBtn.dataset.tab;
@@ -4566,7 +4643,7 @@ export function correlationWithOpen(signal, openPositions, returnsBySymbol) {
 ~~~
 
 
-## `src/store.js` (75 سطر)
+## `src/store.js` (98 سطر)
 
 ~~~js
 // ===== store.js — persistence =====
@@ -4575,6 +4652,9 @@ export function correlationWithOpen(signal, openPositions, returnsBySymbol) {
 
 export const KEY = "ntx.state.v2";
 export const BACKUP_KEY = "ntx.backup.v2";
+// The scheduled ledger is written by the GitHub Actions runner, not by this phone.
+// It is mirrored under its own key so the screen never mixes it with the local wallet.
+export const MIRROR_KEY = "ntx.mirror.v2";
 
 export function createLocalStorageStore(key = KEY) {
   const available = (() => {
@@ -4633,6 +4713,26 @@ export function createLocalStorageStore(key = KEY) {
   };
 }
 
+export function saveMirror(state, when = Date.now()) {
+  try {
+    localStorage.setItem(MIRROR_KEY, JSON.stringify({ savedAt: when, state }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+export function loadMirror() {
+  try {
+    const raw = localStorage.getItem(MIRROR_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.state ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 export function exportState(state) {
   return JSON.stringify({ exportedAt: new Date().toISOString(), app: "NEURAL TRADER X", mode: "paper", state }, null, 2);
 }
@@ -4646,7 +4746,7 @@ export function importState(text) {
 ~~~
 
 
-## `src/ui.js` (315 سطر)
+## `src/ui.js` (317 سطر)
 
 ~~~js
 // ===== ui.js (part 1) — shell, the two hands, home page =====
@@ -4779,7 +4879,9 @@ export function statusStrip(v) {
     <div class="row wrap between">
       <div class="row wrap" style="gap:8px">
         <span class="pill paper"><span class="dot"></span> PAPER TRADING</span>
-        ${v.scheduled ? `<span class="pill ok" title="المحرك كيخدم مجدولاً من برا المتصفح">مجدول · ${esc(v.scheduled.status === "failed" ? "آخر تشغيل فشل" : "آخر تشغيل " + hhmm(Date.parse(v.scheduled.updatedAt)))}</span>` : ""}
+        ${v.scheduled ? `<span class="pill ok" title="المحرك كيخدم مجدولاً من برا المتصفح — الأرقام من السجل المجدول، ماشي من هاد التيليفون">مجدول · السجل من المستودع · آخر تشغيل ${esc(v.scheduled.status === "failed" ? "فشل" : hhmm(Date.parse(v.scheduled.updatedAt)))}</span>` : ""}
+        ${v.readOnly ? `<span class="pill warn">عرض فقط</span>` : ""}
+        ${v.localOnly ? `<span class="pill warn" title="المحرك كيدور فهاد التيليفون فقط">محلي · ماشي مجدول</span>` : ""}
         <span class="pill"><span class="dot ${fresh ? "" : "warn"}"></span> ${fresh ? "داتا حية" : "داتا واقفة"}</span>
         <span class="pill">المصدر: ${esc(src?.label || v.source || "—")}</span>
         <span class="pill">آخر شمعة: ${v.lastCandleTime ? hhmm(v.lastCandleTime) : "—"}</span>
