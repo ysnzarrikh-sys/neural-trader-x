@@ -1,9 +1,9 @@
 {
- "updatedAt": "2026-12-30T07:59:41.123Z",
+ "updatedAt": "2026-12-30T08:48:14.280Z",
  "interval": "4H",
  "source": "okx",
- "candle": "2026-12-30T00:00:00.000Z",
- "equity": 99.56801196546188,
+ "candle": "2026-12-30T04:00:00.000Z",
+ "equity": 99.56799102490075,
  "trades": 31,
  "accepted": 0,
  "opened": 0,
@@ -11,7 +11,7 @@
  "openOrders": 0,
  "archiveTrades": 54,
  "decisionLogFrom": "2026-12-21T20:00:00.000Z",
- "decisionLogTo": "2026-12-30T04:00:00.000Z",
+ "decisionLogTo": "2026-12-30T08:00:00.000Z",
  "logGap": null,
  "status": "idle",
  "lastError": null
