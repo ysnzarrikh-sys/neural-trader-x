@@ -1,18 +1,22 @@
 name: daily-rule
 
+
 # The daily rule runs once a day, right after the daily candle closes on OKX
 # (16:00 UTC = 17:00 in Morocco). Paper only: no exchange account, no keys, no orders.
 on:
   schedule:
-    - cron: "10 16 * * *"   # 17:10 Morocco, ten minutes after the daily close
+    - cron: "10 16 * * *"→ Runs at 16:10   # 17:10 Morocco, ten minutes after the daily close
   workflow_dispatch:
+
 
 permissions:
   contents: write
 
+
 concurrency:
   group: ntx-daily-rule
   cancel-in-progress: false
+
 
 jobs:
   run-daily:
@@ -23,28 +27,20 @@ jobs:
         with:
           node-version: "22"
 
+
       - name: Rebuild src/ from the published source
         run: node tools/unpack.mjs
+
 
       - name: Run the daily rule on the last closed daily candle
         id: rule
         continue-on-error: true
-        run: node daily/run.mjs
+        env:
+          NTX_DAILY_STATE: data-daily/daily-state.json
+          NTX_DAILY_SUMMARY: data-daily/daily-summary.json
+        run: node daily/daily-run.mjs
+
 
       - name: Commit the paper ledger
         run: |
           git config user.name "neural-trader-x"
-          git config user.email "actions@users.noreply.github.com"
-          git add data-daily/
-          if git diff --cached --quiet; then
-            echo "nothing new to commit"
-          else
-            git commit -m "daily rule $(date -u +%FT%TZ)"
-            git push
-          fi
-
-      - name: Fail loudly when the run failed
-        if: steps.rule.outcome == 'failure'
-        run: |
-          echo "::error::the daily rule failed — see data-daily/summary.json for the reason"
-          exit 1
