@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090c">
+<title>القاعدة اليومية · NEURAL TRADER X</title>
+<style>
+  :root { --bg:#08090c; --card:#11131a; --line:#20242e; --txt:#e8ecf4; --dim:#8b93a7; --ok:#37d399; --bad:#ff6b6b; --warn:#f2c14e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif; }
+  body { padding:22px 18px 40px; max-width:720px; margin:0 auto; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
+  h1 { font-size:15px; font-weight:600; margin:0; color:var(--dim); letter-spacing:.2px; }
+  .pill { font-size:11px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:4px 10px; white-space:nowrap; }
+  /* the one line that has to be readable in five seconds */
+  .verdict { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 18px; margin-bottom:14px; }
+  .verdict .state { font-size:13px; color:var(--dim); margin-bottom:6px; }
+  .verdict .big { font-size:30px; font-weight:700; line-height:1.25; }
+  .verdict .sub { font-size:14px; color:var(--dim); margin-top:10px; line-height:1.7; }
+  .out { color:var(--warn); } .in { color:var(--ok); } .neg { color:var(--bad); } .pos { color:var(--ok); }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .coin { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 10px; text-align:center; }
+  .coin .sym { font-size:12px; color:var(--dim); margin-bottom:6px; }
+  .coin .tag { font-size:13px; font-weight:600; }
+  .coin .px { font-size:11px; color:var(--dim); margin-top:6px; font-variant-numeric:tabular-nums; }
+  .rows { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:12px 14px; border-bottom:1px solid var(--line); font-size:13px; }
+  .row:last-child { border-bottom:0; }
+  .row .k { color:var(--dim); }
+  .row .v { font-variant-numeric:tabular-nums; }
+  .note { font-size:11px; color:var(--dim); line-height:1.8; margin-top:16px; }
+  .err { background:#2a1416; border:1px solid #5a2226; color:#ffb3b3; border-radius:14px; padding:16px; font-size:13px; line-height:1.8; }
+  a { color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>القاعدة اليومية · اختراق 20 يوم + فلتر 200</h1>
+  <span class="pill" id="when">—</span>
+</header>
+
+<div id="root"><div class="verdict"><div class="big">كنقرا الحالة…</div></div></div>
+
+<div class="note">
+  ورقة فقط (paper)، بلا فلوس حقيقية و بلا مفاتيح منصة. القاعدة: شري ملي كيسد فوق أعلى قمة ديال 20 يوم و هو فوق SMA(200)، خرج ملي كيسد تحت أدنى قاع ديال 10 أيام ولا ضرب الوقف 2×ATR. شراء فقط، سبوت، فريم يومي، BTC/ETH/SOL، تكاليف 0.15% لكل جهة.
+</div>
+
+<script>
+const fmt = (n, d = 2) => (n == null || !isFinite(n)) ? "—" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }) : "—";
+
+async function load() {
+  const root = document.getElementById("root");
+  try {
+    const r = await fetch(`./data-daily/summary.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const s = await r.json();
+    document.getElementById("when").textContent = when(s.updatedAt);
+    const inPos = (s.perSymbol ? Object.entries(s.perSymbol) : []).filter(([, v]) => v.inMarket);
+    const ret = s.returnPct ?? 0;
+    const retCls = ret > 0 ? "pos" : ret < 0 ? "neg" : "";
+
+    let big, sub;
+    if (inPos.length === 0) {
+      big = `<span class="out">خارج السوق</span> · بلا صفقة دابا`;
+      const why = (s.perSymbol ? Object.entries(s.perSymbol) : []).map(([sym, v]) => {
+        const c = sym.split("/")[0];
+        if (v.close != null && v.sma200 != null && v.close < v.sma200) return `${c} تحت SMA200`;
+        if (v.close != null && v.high20 != null) return `${c} مازال تحت أعلى 20 يوم`;
+        return `${c} —`;
+      }).join(" · ");
+      sub = why || "ما كايناش إشارة";
+    } else {
+      const first = inPos[0][1];
+      const coins = inPos.map(([sym]) => sym.split("/")[0]).join(" + ");
+      big = `<span class="in">داخل السوق</span> · ${coins}`;
+      sub = `دخل من ${fmt(first.position.entry, 2)}$ · الوقف ${fmt(first.position.stop, 2)}$ (${fmt(first.position.distStopPct, 1)}% بعيد) · من ${when(first.position.since)}`;
+    }
+
+    const coins = s.perSymbol ? Object.entries(s.perSymbol).map(([sym, v]) => `
+      <div class="coin">
+        <div class="sym">${sym.split("/")[0]}</div>
+        <div class="tag ${v.inMarket ? "in" : "out"}">${v.inMarket ? "داخل" : "خارج"}</div>
+        <div class="px">${fmt(v.close, 2)}$ · SMA200 ${fmt(v.sma200, 0)}$</div>
+      </div>`).join("") : "";
+
+    root.innerHTML = `
+      <div class="verdict">
+        <div class="state">الحالة دابا</div>
+        <div class="big">${big}</div>
+        <div class="sub">${sub}</div>
+      </div>
+      <div class="grid">${coins}</div>
+      <div class="rows">
+        <div class="row"><span class="k">النتيجة من البداية</span><span class="v ${retCls}">${ret > 0 ? "+" : ""}${fmt(ret, 2)}% · ${fmt(s.equity, 2)}$ من ${fmt(s.initial, 0)}$</span></div>
+        <div class="row"><span class="k">الصفقات المسدودة</span><span class="v">${s.trades ?? 0}</span></div>
+        <div class="row"><span class="k">آخر شمعة يومية مسدودة</span><span class="v">${when(s.lastCandle)}</span></div>
+        <div class="row"><span class="k">آخر قرار</span><span class="v">${(s.lastActions && s.lastActions.length) ? s.lastActions.map(a => `${a.sym.split("/")[0]}: ${a.action}`).join(" · ") : "بلا جديد"}</span></div>
+      </div>`;
+  } catch (e) {
+    root.innerHTML = `<div class="err">ما قدرتش نجيب حالة الأداة اليومية (${String(e.message || e)}). ما كايناش أرقام قديمة كنعرضها بلاصتها — عاود حلها من بعد شوية.</div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
