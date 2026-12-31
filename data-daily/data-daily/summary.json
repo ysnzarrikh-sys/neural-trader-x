@@ -1,0 +1,47 @@
+{
+ "updatedAt": "2026-12-31T10:14:47.779Z",
+ "rule": "Donchian 20 / exit 10 / SMA200 / 2xATR stop · long only · daily · BTC ETH SOL",
+ "equity": 100,
+ "initial": 100,
+ "returnPct": 0,
+ "trades": 0,
+ "openPositions": 0,
+ "pendingSignals": 0,
+ "lastCandle": "2026-12-29T16:00:00.000Z",
+ "status": "idle",
+ "perSymbol": {
+  "BTC/USDT": {
+   "inMarket": false,
+   "position": null,
+   "close": 48891,
+   "sma200": 68202.09,
+   "high20": 51100.1,
+   "low10": 44464.2,
+   "state": "none",
+   "reason": "تحت SMA200 (48891 < 68202.09) — بلا صفقة"
+  },
+  "ETH/USDT": {
+   "inMarket": false,
+   "position": null,
+   "close": 1577.58,
+   "sma200": 2035.28,
+   "high20": 1625.81,
+   "low10": 1446.2,
+   "state": "none",
+   "reason": "تحت SMA200 (1577.58 < 2035.28) — بلا صفقة"
+  },
+  "SOL/USDT": {
+   "inMarket": false,
+   "position": null,
+   "close": 59.96,
+   "sma200": 84.93,
+   "high20": 62.86,
+   "low10": 56.49,
+   "state": "none",
+   "reason": "تحت SMA200 (59.96 < 84.93) — بلا صفقة"
+  }
+ },
+ "lastActions": [],
+ "recentTrades": [],
+ "exitLogTo": "2026-12-29T16:00:00.000Z"
+}
