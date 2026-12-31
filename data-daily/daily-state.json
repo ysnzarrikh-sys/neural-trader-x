@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "createdAt": 1798712086168,
+ "updatedAt": 1798712087777,
+ "initial": 100,
+ "equity": 100,
+ "cash": 100,
+ "positions": [],
+ "pending": [],
+ "trades": [],
+ "lastBar": {
+  "BTC/USDT": 1798560000000,
+  "ETH/USDT": 1798560000000,
+  "SOL/USDT": 1798560000000
+ },
+ "log": [
+  {
+   "t": 1798560000000,
+   "sym": "BTC/USDT",
+   "decision": "none",
+   "mark": 48891,
+   "stop": null,
+   "reason": "تحت SMA200 (48891 < 68202.09) — بلا صفقة",
+   "distStopPct": null
+  },
+  {
+   "t": 1798560000000,
+   "sym": "ETH/USDT",
+   "decision": "none",
+   "mark": 1577.58,
+   "stop": null,
+   "reason": "تحت SMA200 (1577.58 < 2035.28) — بلا صفقة",
+   "distStopPct": null
+  },
+  {
+   "t": 1798560000000,
+   "sym": "SOL/USDT",
+   "decision": "none",
+   "mark": 59.96,
+   "stop": null,
+   "reason": "تحت SMA200 (59.96 < 84.93) — بلا صفقة",
+   "distStopPct": null
+  }
+ ],
+ "runs": [
+  {
+   "at": "2026-12-31T10:14:46.167Z",
+   "equity": 100,
+   "actions": 0
+  }
+ ]
+}
