@@ -30,7 +30,7 @@ jobs:
       - name: Run the engine on the last closed 4H candle
         id: engine
         continue-on-error: true
-        run: node runner/run.mjs
+        run: node runner/run-12312225.mjs
 
       - name: Commit the ledger
         run: |
