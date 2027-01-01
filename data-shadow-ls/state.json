@@ -9,12 +9,12 @@
  "feePctPerSide": 0.15,
  "fundPctPerDay": 0.03,
  "symbols": 16,
- "lastCandle": "2026-12-31T16:00:00.000Z",
+ "lastCandle": "2027-01-01T16:00:00.000Z",
  "equity": 189.1872,
  "startEquity": 100,
  "realizedPnl": 89.1872,
- "unrealizedPnl": 13.6517,
- "equityMarked": 202.8389,
+ "unrealizedPnl": 13.3658,
+ "equityMarked": 202.553,
  "openPositions": [
   {
    "sym": "DOGE/USDT",
@@ -24,10 +24,10 @@
    "riskPct": 10.62,
    "notional": 6.38,
    "openedAt": "2026-10-18T16:00:00.000Z",
-   "hoursHeld": 1776,
-   "mark": 0.04605,
-   "netPct": 38.226,
-   "pnl": 2.4402
+   "hoursHeld": 1800,
+   "mark": 0.0464,
+   "netPct": 37.744,
+   "pnl": 2.4095
   },
   {
    "sym": "HBAR/USDT",
@@ -37,10 +37,10 @@
    "riskPct": 11.91,
    "notional": 5.96,
    "openedAt": "2026-10-23T16:00:00.000Z",
-   "hoursHeld": 1656,
-   "mark": 0.04313,
-   "netPct": 43.206,
-   "pnl": 2.5768
+   "hoursHeld": 1680,
+   "mark": 0.04414,
+   "netPct": 41.898,
+   "pnl": 2.4988
   },
   {
    "sym": "ATOM/USDT",
@@ -50,10 +50,10 @@
    "riskPct": 12.97,
    "notional": 5.45,
    "openedAt": "2026-10-30T16:00:00.000Z",
-   "hoursHeld": 1488,
-   "mark": 0.9507,
-   "netPct": 35.444,
-   "pnl": 1.9312
+   "hoursHeld": 1512,
+   "mark": 0.9563,
+   "netPct": 35.046,
+   "pnl": 1.9095
   },
   {
    "sym": "BCH/USDT",
@@ -63,10 +63,10 @@
    "riskPct": 11.97,
    "notional": 5.88,
    "openedAt": "2026-11-07T16:00:00.000Z",
-   "hoursHeld": 1296,
-   "mark": 182.61,
-   "netPct": 27.112,
-   "pnl": 1.594
+   "hoursHeld": 1320,
+   "mark": 184.74,
+   "netPct": 26.252,
+   "pnl": 1.5434
   },
   {
    "sym": "SOL/USDT",
@@ -76,10 +76,10 @@
    "riskPct": 9.85,
    "notional": 7.15,
    "openedAt": "2026-11-09T16:00:00.000Z",
-   "hoursHeld": 1248,
-   "mark": 59.54,
-   "netPct": 30.577,
-   "pnl": 2.1848
+   "hoursHeld": 1272,
+   "mark": 60.86,
+   "netPct": 29.046,
+   "pnl": 2.0754
   },
   {
    "sym": "BTC/USDT",
@@ -89,10 +89,10 @@
    "riskPct": 7.15,
    "notional": 9.84,
    "openedAt": "2026-11-12T16:00:00.000Z",
-   "hoursHeld": 1176,
-   "mark": 49232,
-   "netPct": 29.728,
-   "pnl": 2.9247
+   "hoursHeld": 1200,
+   "mark": 49177.5,
+   "netPct": 29.774,
+   "pnl": 2.9292
   }
  ],
  "closedTrades": [
@@ -5775,5 +5775,5 @@
   "maxDD": 15.2,
   "netPct": 89.2
  },
- "generatedAt": "2027-01-01T01:49:27.437Z"
+ "generatedAt": "2027-01-01T17:05:24.821Z"
 }
