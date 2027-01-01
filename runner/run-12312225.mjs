@@ -30,12 +30,26 @@ const run = {
   orders: 0,
   trades: 0,
   equity: null,
+  backfill: [],
 };
 
 let engine = null;
 try {
   const raw = await readFile(STATE_PATH, "utf8").catch(() => null);
   const saved = raw ? JSON.parse(raw) : null;
+  // One-time backfill (2027-01-01): positions opened before the entry-fee convention stored
+  // entryNetPct = 0, which reads as "measured, and it cost nothing". The value is computed
+  // from the position itself, never estimated: -(entryFee / notional * 100). Display only:
+  // pnl, realized and equity come from prices and fees, never from this field.
+  const backfill = [];
+  for (const a of Object.values(saved?.agents || {})) {
+    for (const p of (a.positions || [])) {
+      if (p.entryNetPct === 0 && p.entryFee > 0 && p.notional > 0) {
+        p.entryNetPct = -((p.entryFee / p.notional) * 100);
+        backfill.push({ agentId: p.agentId, sym: p.sym, before: 0, after: +p.entryNetPct.toFixed(6), formula: "-(entryFee/notional*100)" });
+      }
+    }
+  }
   const store = {
     kind: "file",
     load: () => saved,
@@ -50,6 +64,7 @@ try {
   };
   const view = await engine.boot();
   if (!engine.primary) throw new Error("ما كاين حتى مصدر داتا كيجاوب");
+  run.backfill = backfill;
   run.source = engine.primary;
   const st = engine.state;
   // the archived ledger lives in the repo, not only in a browser profile
