@@ -1,9 +1,9 @@
 {
- "updatedAt": "2027-01-01T20:52:23.056Z",
+ "updatedAt": "2027-01-01T21:28:50.088Z",
  "interval": "4H",
  "source": "okx",
  "candle": "2027-01-01T16:00:00.000Z",
- "equity": 99.33857952096699,
+ "equity": 99.2839466944364,
  "trades": 39,
  "accepted": 0,
  "opened": 0,
