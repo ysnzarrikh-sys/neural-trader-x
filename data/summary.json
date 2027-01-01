@@ -1,55 +1,55 @@
 {
- "updatedAt": "2027-01-01T03:49:42.622Z",
+ "updatedAt": "2027-01-01T04:52:52.637Z",
  "interval": "4H",
  "source": "okx",
- "candle": "2026-12-31T20:00:00.000Z",
- "equity": 99.57680405028066,
+ "candle": "2027-01-01T00:00:00.000Z",
+ "equity": 99.64735960314027,
  "trades": 37,
- "accepted": 0,
+ "accepted": 4,
  "opened": 0,
- "rejected": 0,
+ "rejected": 4,
  "openOrders": 0,
  "archiveTrades": 54,
  "decisionLogFrom": "2026-12-23T20:00:00.000Z",
- "decisionLogTo": "2027-01-01T00:00:00.000Z",
+ "decisionLogTo": "2027-01-01T04:00:00.000Z",
  "logGap": null,
- "status": "idle",
+ "status": "traded",
  "lastError": null,
  "closed": 0,
- "exitLogTo": "2027-01-01T00:00:00.000Z",
+ "exitLogTo": "2027-01-01T04:00:00.000Z",
  "openPositions": [
   {
    "agentId": "trend_master",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 40.01,
+   "mark": 39.83,
    "entryNetPct": 0,
-   "curNetPct": -0.437,
-   "distStopPct": 5.34,
-   "distTargetPct": 17.52,
-   "hoursHeld": 72
+   "curNetPct": 0.015,
+   "distStopPct": 5.816,
+   "distTargetPct": 17.147,
+   "hoursHeld": 76
   },
   {
    "agentId": "trend_master",
    "sym": "XRP/USDT",
    "side": "short",
-   "mark": 0.7399,
+   "mark": 0.7412,
    "entryNetPct": 0,
-   "curNetPct": 3.45,
-   "distStopPct": 8.804,
-   "distTargetPct": 11.869,
-   "hoursHeld": 16
+   "curNetPct": 3.281,
+   "distStopPct": 8.613,
+   "distTargetPct": 12.024,
+   "hoursHeld": 20
   },
   {
    "agentId": "smart_money",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 40.01,
+   "mark": 39.83,
    "entryNetPct": 0,
-   "curNetPct": 1.028,
-   "distStopPct": 4.143,
-   "distTargetPct": 2.958,
-   "hoursHeld": 8
+   "curNetPct": 1.474,
+   "distStopPct": 4.614,
+   "distTargetPct": 2.52,
+   "hoursHeld": 12
   }
  ],
  "shadow": {
@@ -58,6 +58,6 @@
   "losses": 0,
   "sumR": 0,
   "sumUsd": 0,
-  "open": 0
+  "open": 4
  }
 }
