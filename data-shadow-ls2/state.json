@@ -10,12 +10,12 @@
  "feePctPerSide": 0.15,
  "fundPctPerDay": 0.03,
  "symbols": 24,
- "lastCandle": "2026-12-31T16:00:00.000Z",
+ "lastCandle": "2027-01-01T16:00:00.000Z",
  "equity": 139.2697,
  "startEquity": 100,
  "realizedPnl": 39.2697,
- "unrealizedPnl": 0.6844,
- "equityMarked": 139.9541,
+ "unrealizedPnl": 0.5913,
+ "equityMarked": 139.861,
  "openPositions": [
   {
    "sym": "ATOM/USDT",
@@ -25,10 +25,10 @@
    "riskPct": 12.29,
    "notional": 3.3,
    "openedAt": "2026-11-20T16:00:00.000Z",
-   "hoursHeld": 984,
-   "mark": 0.9563,
-   "netPct": 19.912,
-   "pnl": 0.6563
+   "hoursHeld": 1008,
+   "mark": 0.9592,
+   "netPct": 19.643,
+   "pnl": 0.6474
   },
   {
    "sym": "HBAR/USDT",
@@ -38,10 +38,10 @@
    "riskPct": 11.41,
    "notional": 3.66,
    "openedAt": "2026-12-31T16:00:00.000Z",
-   "hoursHeld": 0,
-   "mark": 0.04321,
-   "netPct": 0.767,
-   "pnl": 0.0281
+   "hoursHeld": 24,
+   "mark": 0.0442,
+   "netPct": -1.533,
+   "pnl": -0.0561
   }
  ],
  "closedTrades": [
@@ -5559,5 +5559,5 @@
   "maxDD": 12.8,
   "netPct": 39.3
  },
- "generatedAt": "2027-01-01T02:16:21.503Z"
+ "generatedAt": "2027-01-01T17:22:57.674Z"
 }
