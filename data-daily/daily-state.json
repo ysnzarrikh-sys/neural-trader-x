@@ -1,7 +1,7 @@
 {
  "v": 1,
  "createdAt": 1798712086168,
- "updatedAt": 1798712087777,
+ "updatedAt": 1798786012609,
  "initial": 100,
  "equity": 100,
  "cash": 100,
@@ -9,9 +9,9 @@
  "pending": [],
  "trades": [],
  "lastBar": {
-  "BTC/USDT": 1798560000000,
-  "ETH/USDT": 1798560000000,
-  "SOL/USDT": 1798560000000
+  "BTC/USDT": 1798646400000,
+  "ETH/USDT": 1798646400000,
+  "SOL/USDT": 1798646400000
  },
  "log": [
   {
@@ -40,6 +40,33 @@
    "stop": null,
    "reason": "تحت SMA200 (59.96 < 84.93) — بلا صفقة",
    "distStopPct": null
+  },
+  {
+   "t": 1798646400000,
+   "sym": "BTC/USDT",
+   "decision": "none",
+   "mark": 49646.5,
+   "stop": null,
+   "reason": "تحت SMA200 (49646.5 < 68130.2) — بلا صفقة",
+   "distStopPct": null
+  },
+  {
+   "t": 1798646400000,
+   "sym": "ETH/USDT",
+   "decision": "none",
+   "mark": 1609.7,
+   "stop": null,
+   "reason": "تحت SMA200 (1609.7 < 2035.01) — بلا صفقة",
+   "distStopPct": null
+  },
+  {
+   "t": 1798646400000,
+   "sym": "SOL/USDT",
+   "decision": "none",
+   "mark": 59.9,
+   "stop": null,
+   "reason": "تحت SMA200 (59.9 < 84.89) — بلا صفقة",
+   "distStopPct": null
   }
  ],
  "runs": [
@@ -47,6 +74,22 @@
    "at": "2026-12-31T10:14:46.167Z",
    "equity": 100,
    "actions": 0
+  },
+  {
+   "at": "2027-01-01T06:46:50.789Z",
+   "equity": 100,
+   "actions": 0
   }
- ]
+ ],
+ "baseline": {
+  "switchAt": "2027-01-01T06:46:50.791Z",
+  "dailyStartEquity": 100,
+  "fourHour": {
+   "equity": 99.83969938071913,
+   "trades": 37,
+   "candle": "2027-01-01T00:00:00.000Z",
+   "updatedAt": "2027-01-01T05:51:24.448Z"
+  },
+  "note": "القاعدة اليومية ولّات الكتاب الأساسي؛ 4 ساعات بقات طبقة تجريبية. نفس الحساب الافتراضي 100$."
+ }
 }
