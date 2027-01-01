@@ -1,85 +1,74 @@
 {
- "updatedAt": "2027-01-01T15:41:40.685Z",
+ "updatedAt": "2027-01-01T16:39:35.960Z",
  "interval": "4H",
  "source": "okx",
- "candle": "2027-01-01T08:00:00.000Z",
- "equity": 100.39985840892983,
- "trades": 38,
+ "candle": "2027-01-01T12:00:00.000Z",
+ "equity": 100.26025764103863,
+ "trades": 39,
  "accepted": 0,
  "opened": 0,
  "rejected": 0,
  "openOrders": 0,
  "archiveTrades": 54,
  "decisionLogFrom": "2026-12-29T00:00:00.000Z",
- "decisionLogTo": "2027-01-01T12:00:00.000Z",
+ "decisionLogTo": "2027-01-01T16:00:00.000Z",
  "logGap": null,
- "status": "idle",
+ "status": "traded",
  "lastError": null,
- "closed": 0,
- "exitLogTo": "2027-01-01T12:00:00.000Z",
+ "closed": 1,
+ "exitLogTo": "2027-01-01T16:00:00.000Z",
  "openPositions": [
   {
    "agentId": "trend_master",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 39.88,
+   "mark": 39.95,
    "entryNetPct": 0,
-   "curNetPct": -0.11,
-   "distStopPct": 5.683,
-   "distTargetPct": 17.251,
-   "hoursHeld": 84
+   "curNetPct": -0.286,
+   "distStopPct": 5.498,
+   "distTargetPct": 17.396,
+   "hoursHeld": 88
   },
   {
    "agentId": "trend_master",
    "sym": "XRP/USDT",
    "side": "short",
-   "mark": 0.7494,
+   "mark": 0.748,
    "entryNetPct": 0,
-   "curNetPct": 2.21,
-   "distStopPct": 7.425,
-   "distTargetPct": 12.986,
-   "hoursHeld": 28
+   "curNetPct": 2.393,
+   "distStopPct": 7.626,
+   "distTargetPct": 12.823,
+   "hoursHeld": 32
   },
   {
    "agentId": "scalping_ai",
    "sym": "ADA/USDT",
    "side": "long",
-   "mark": 0.1282,
+   "mark": 0.1292,
    "entryNetPct": 0,
-   "curNetPct": -0.06,
-   "distStopPct": 1.765,
-   "distTargetPct": 2.648,
-   "hoursHeld": 0
+   "curNetPct": 0.72,
+   "distStopPct": 2.526,
+   "distTargetPct": 1.854,
+   "hoursHeld": 4
   },
   {
    "agentId": "smart_money",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 39.88,
+   "mark": 39.95,
    "entryNetPct": 0,
-   "curNetPct": 1.35,
-   "distStopPct": 4.483,
-   "distTargetPct": 2.642,
-   "hoursHeld": 20
-  },
-  {
-   "agentId": "smart_money",
-   "sym": "ADA/USDT",
-   "side": "long",
-   "mark": 0.1282,
-   "entryNetPct": 0,
-   "curNetPct": 2.009,
-   "distStopPct": 5.215,
-   "distTargetPct": 2.221,
-   "hoursHeld": 4
+   "curNetPct": 1.177,
+   "distStopPct": 4.3,
+   "distTargetPct": 2.813,
+   "hoursHeld": 24
   }
  ],
  "shadow": {
-  "closed": 0,
+  "closed": 1,
   "wins": 0,
-  "losses": 0,
-  "sumR": 0,
-  "sumUsd": 0,
-  "open": 13
+  "losses": 1,
+  "sumR": -1.171,
+  "sumUsd": -0.5844,
+  "open": 16
  }
 }
