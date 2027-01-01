@@ -1,0 +1,19 @@
+{
+ "generatedAt": "2027-01-01T01:49:27.437Z",
+ "lastCandle": "2026-12-31T16:00:00.000Z",
+ "equity": 189.1872,
+ "realizedPnl": 89.1872,
+ "unrealizedPnl": 13.6517,
+ "equityMarked": 202.8389,
+ "expectancyR": 0.5,
+ "totalPct": 89.2,
+ "trades": 378,
+ "winRate": 36.5,
+ "pf": 1.94,
+ "maxDD": 15.2,
+ "openPositions": 6,
+ "symbols": 16,
+ "rule": "Donchian 20/10 + SMA200, long+short, 1D",
+ "riskPerTradePct": 0.4,
+ "note": "paper shadow, no exchange account, no keys, no orders"
+}
