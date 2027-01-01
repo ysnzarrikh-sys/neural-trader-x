@@ -1,0 +1,44 @@
+name: shadow-ls
+# Long/short daily rule in parallel with the live book. Paper only: no account, no keys, no orders.
+on:
+  schedule:
+    - cron: "25 16 * * *"   # 17:25 Morocco, fifteen minutes after the daily close
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ntx-shadow-ls
+  cancel-in-progress: false
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Rebuild src/ from the published source
+        run: node tools/unpack.mjs
+      - name: Replay the long/short daily rule
+        id: shadow
+        continue-on-error: true
+        env:
+          NTX_SHADOW_STATE: data-shadow-ls/state.json
+          NTX_SHADOW_SUMMARY: data-shadow-ls/summary.json
+        run: node shadow/ls.mjs
+      - name: Commit the shadow ledger
+        run: |
+          git config user.name "neural-trader-x"
+          git config user.email "actions@users.noreply.github.com"
+          git add data-shadow-ls/
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "shadow ls $(date -u +%FT%TZ)"
+            git push
+          fi
+      - name: Fail loudly when the run failed
+        if: steps.shadow.outcome == 'failure'
+        run: |
+          echo "::error::the long/short shadow failed - see data-shadow-ls/summary.json"
+          exit 1
