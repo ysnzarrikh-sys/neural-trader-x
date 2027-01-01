@@ -26,13 +26,13 @@ jobs:
       - name: Rebuild src/ from the published source
         run: node tools/unpack.mjs
 
-      - name: Run the daily rule on the last closed daily candle
+      - name: Run the daily rule on the last closed daily candle (with catch-up)
         id: rule
         continue-on-error: true
         env:
           NTX_DAILY_STATE: data-daily/daily-state.json
           NTX_DAILY_SUMMARY: data-daily/daily-summary.json
-        run: node daily/daily-run.mjs
+        run: node daily/run-0101.mjs
 
       - name: Commit the paper ledger
         run: |
