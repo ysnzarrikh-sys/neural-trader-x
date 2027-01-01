@@ -1,0 +1,19 @@
+{
+ "generatedAt": "2027-01-01T02:16:21.503Z",
+ "lastCandle": "2026-12-31T16:00:00.000Z",
+ "equity": 139.2697,
+ "realizedPnl": 39.2697,
+ "unrealizedPnl": 0.6844,
+ "equityMarked": 139.9541,
+ "expectancyR": 0.334,
+ "totalPct": 39.3,
+ "trades": 367,
+ "winRate": 34.3,
+ "pf": 1.54,
+ "maxDD": 12.8,
+ "openPositions": 2,
+ "symbols": 24,
+ "rule": "Donchian 20/5 + SMA200, long+short, 1D, volatility gate (ATR% below its 100-day median)",
+ "riskPerTradePct": 0.3,
+ "note": "paper shadow, no exchange account, no keys, no orders"
+}
