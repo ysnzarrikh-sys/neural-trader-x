@@ -1,9 +1,9 @@
 {
- "updatedAt": "2027-01-01T19:38:50.999Z",
+ "updatedAt": "2027-01-01T20:30:11.405Z",
  "interval": "4H",
  "source": "okx",
- "candle": "2027-01-01T12:00:00.000Z",
- "equity": 99.50592374317853,
+ "candle": "2027-01-01T16:00:00.000Z",
+ "equity": 99.45565060864861,
  "trades": 39,
  "accepted": 0,
  "opened": 0,
@@ -11,56 +11,56 @@
  "openOrders": 0,
  "archiveTrades": 54,
  "decisionLogFrom": "2026-12-29T04:00:00.000Z",
- "decisionLogTo": "2027-01-01T16:00:00.000Z",
+ "decisionLogTo": "2027-01-01T20:00:00.000Z",
  "logGap": null,
  "status": "idle",
  "lastError": null,
  "closed": 0,
- "exitLogTo": "2027-01-01T16:00:00.000Z",
+ "exitLogTo": "2027-01-01T20:00:00.000Z",
  "openPositions": [
   {
    "agentId": "trend_master",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 39.95,
+   "mark": 40.6,
    "entryNetPct": 0,
-   "curNetPct": -0.286,
-   "distStopPct": 5.498,
-   "distTargetPct": 17.396,
-   "hoursHeld": 88
+   "curNetPct": -1.918,
+   "distStopPct": 3.809,
+   "distTargetPct": 18.718,
+   "hoursHeld": 92
   },
   {
    "agentId": "trend_master",
    "sym": "XRP/USDT",
    "side": "short",
-   "mark": 0.748,
+   "mark": 0.7514,
    "entryNetPct": 0,
-   "curNetPct": 2.393,
-   "distStopPct": 7.626,
-   "distTargetPct": 12.823,
-   "hoursHeld": 32
+   "curNetPct": 1.95,
+   "distStopPct": 7.139,
+   "distTargetPct": 13.218,
+   "hoursHeld": 36
   },
   {
    "agentId": "scalping_ai",
    "sym": "ADA/USDT",
    "side": "long",
-   "mark": 0.1292,
+   "mark": 0.1276,
    "entryNetPct": 0,
-   "curNetPct": 0.72,
-   "distStopPct": 2.526,
-   "distTargetPct": 1.854,
-   "hoursHeld": 4
+   "curNetPct": -0.528,
+   "distStopPct": 1.303,
+   "distTargetPct": 3.131,
+   "hoursHeld": 8
   },
   {
    "agentId": "smart_money",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 39.95,
+   "mark": 40.6,
    "entryNetPct": 0,
-   "curNetPct": 1.177,
-   "distStopPct": 4.3,
-   "distTargetPct": 2.813,
-   "hoursHeld": 24
+   "curNetPct": -0.431,
+   "distStopPct": 2.63,
+   "distTargetPct": 4.369,
+   "hoursHeld": 28
   }
  ],
  "shadow": {
