@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T06:46:52.612Z",
+ "updatedAt": "2027-01-01T16:50:57.586Z",
  "rule": "Donchian 20 / exit 10 / SMA200 / 2xATR stop · long only · daily · BTC ETH SOL",
  "equity": 100,
  "initial": 100,
@@ -7,7 +7,7 @@
  "trades": 0,
  "openPositions": 0,
  "pendingSignals": 0,
- "lastCandle": "2026-12-30T16:00:00.000Z",
+ "lastCandle": "2026-12-31T16:00:00.000Z",
  "baseline": {
   "switchAt": "2027-01-01T06:46:50.791Z",
   "dailyStartEquity": 100,
@@ -24,35 +24,35 @@
   "BTC/USDT": {
    "inMarket": false,
    "position": null,
-   "close": 49646.5,
-   "sma200": 68130.2,
-   "high20": 50710.4,
+   "close": 49100.1,
+   "sma200": 68039.24,
+   "high20": 51725.6,
    "low10": 44464.2,
    "state": "none",
-   "reason": "تحت SMA200 (49646.5 < 68130.2) — بلا صفقة"
+   "reason": "تحت SMA200 (49100.1 < 68039.24) — بلا صفقة"
   },
   "ETH/USDT": {
    "inMarket": false,
    "position": null,
-   "close": 1609.7,
-   "sma200": 2035.01,
-   "high20": 1625.81,
+   "close": 1617.21,
+   "sma200": 2033.87,
+   "high20": 1660,
    "low10": 1446.2,
    "state": "none",
-   "reason": "تحت SMA200 (1609.7 < 2035.01) — بلا صفقة"
+   "reason": "تحت SMA200 (1617.21 < 2033.87) — بلا صفقة"
   },
   "SOL/USDT": {
    "inMarket": false,
    "position": null,
-   "close": 59.9,
-   "sma200": 84.89,
-   "high20": 62.68,
+   "close": 60.57,
+   "sma200": 84.81,
+   "high20": 63.11,
    "low10": 56.49,
    "state": "none",
-   "reason": "تحت SMA200 (59.9 < 84.89) — بلا صفقة"
+   "reason": "تحت SMA200 (60.57 < 84.81) — بلا صفقة"
   }
  },
  "lastActions": [],
  "recentTrades": [],
- "exitLogTo": "2026-12-30T16:00:00.000Z"
+ "exitLogTo": "2026-12-31T16:00:00.000Z"
 }
