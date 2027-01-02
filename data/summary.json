@@ -1,52 +1,74 @@
 {
- "updatedAt": "2027-01-02T03:39:59.000Z",
+ "updatedAt": "2027-01-02T04:39:59.755Z",
  "interval": "4H",
  "source": "okx",
- "candle": "2027-01-01T20:00:00.000Z",
- "equity": 100.53995398753125,
+ "candle": "2027-01-02T00:00:00.000Z",
+ "equity": 100.53176181199444,
  "trades": 41,
- "accepted": 0,
- "opened": 0,
+ "accepted": 1,
+ "opened": 2,
  "rejected": 0,
- "openOrders": 1,
+ "openOrders": 0,
  "archiveTrades": 54,
  "decisionLogFrom": "2026-12-29T12:00:00.000Z",
- "decisionLogTo": "2027-01-02T00:00:00.000Z",
+ "decisionLogTo": "2027-01-02T04:00:00.000Z",
  "logGap": null,
- "status": "idle",
+ "status": "traded",
  "lastError": null,
  "closed": 0,
- "exitLogTo": "2027-01-02T00:00:00.000Z",
+ "exitLogTo": "2027-01-02T04:00:00.000Z",
  "openPositions": [
   {
    "agentId": "trend_master",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 39.26,
+   "mark": 38.6,
    "entryNetPct": -0.1,
-   "curNetPct": 1.446,
-   "distStopPct": 7.352,
-   "distTargetPct": 15.944,
-   "hoursHeld": 96
+   "curNetPct": 3.103,
+   "distStopPct": 9.188,
+   "distTargetPct": 14.507,
+   "hoursHeld": 100
   },
   {
    "agentId": "trend_master",
    "sym": "XRP/USDT",
    "side": "short",
-   "mark": 0.7299,
+   "mark": 0.7235,
    "entryNetPct": -0.1,
-   "curNetPct": 4.755,
-   "distStopPct": 10.295,
-   "distTargetPct": 10.662,
-   "hoursHeld": 40
+   "curNetPct": 5.59,
+   "distStopPct": 5.349,
+   "distTargetPct": 9.871,
+   "hoursHeld": 44
+  },
+  {
+   "agentId": "momentum_hunter",
+   "sym": "LTC/USDT",
+   "side": "short",
+   "mark": 38.6,
+   "entryNetPct": 0,
+   "curNetPct": -0.06,
+   "distStopPct": 2.502,
+   "distTargetPct": 5.212,
+   "hoursHeld": 0
+  },
+  {
+   "agentId": "mean_reversion",
+   "sym": "DOGE/USDT",
+   "side": "long",
+   "mark": 0.04384,
+   "entryNetPct": 0,
+   "curNetPct": 0.232,
+   "distStopPct": 3.009,
+   "distTargetPct": 5.973,
+   "hoursHeld": 0
   }
  ],
  "shadow": {
-  "closed": 2,
+  "closed": 3,
   "wins": 0,
-  "losses": 2,
-  "sumR": -2.251,
-  "sumUsd": -1.1228,
-  "open": 15
+  "losses": 3,
+  "sumR": -3.289,
+  "sumUsd": -1.6406,
+  "open": 14
  }
 }
