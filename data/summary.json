@@ -1,55 +1,55 @@
 {
- "updatedAt": "2027-01-02T11:26:34.020Z",
+ "updatedAt": "2027-01-02T12:36:12.895Z",
  "interval": "4H",
  "source": "okx",
- "candle": "2027-01-02T04:00:00.000Z",
- "equity": 100.67231336076621,
+ "candle": "2027-01-02T08:00:00.000Z",
+ "equity": 100.6411977778074,
  "trades": 42,
- "accepted": 0,
+ "accepted": 2,
  "opened": 0,
- "rejected": 0,
+ "rejected": 2,
  "openOrders": 0,
  "archiveTrades": 54,
  "decisionLogFrom": "2026-12-30T00:00:00.000Z",
- "decisionLogTo": "2027-01-02T08:00:00.000Z",
+ "decisionLogTo": "2027-01-02T12:00:00.000Z",
  "logGap": null,
- "status": "idle",
+ "status": "traded",
  "lastError": null,
  "closed": 0,
- "exitLogTo": "2027-01-02T08:00:00.000Z",
+ "exitLogTo": "2027-01-02T12:00:00.000Z",
  "openPositions": [
   {
    "agentId": "trend_master",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 38.07,
+   "mark": 38.5,
    "entryNetPct": -0.1,
-   "curNetPct": 4.433,
-   "distStopPct": 10.708,
-   "distTargetPct": 13.317,
-   "hoursHeld": 104
+   "curNetPct": 3.354,
+   "distStopPct": 9.472,
+   "distTargetPct": 14.285,
+   "hoursHeld": 108
   },
   {
    "agentId": "momentum_hunter",
    "sym": "LTC/USDT",
    "side": "short",
-   "mark": 38.07,
+   "mark": 38.5,
    "entryNetPct": -0.1,
-   "curNetPct": 1.314,
-   "distStopPct": 3.929,
-   "distTargetPct": 3.892,
-   "hoursHeld": 4
+   "curNetPct": 0.199,
+   "distStopPct": 2.768,
+   "distTargetPct": 4.966,
+   "hoursHeld": 8
   },
   {
    "agentId": "mean_reversion",
    "sym": "DOGE/USDT",
    "side": "long",
-   "mark": 0.04357,
+   "mark": 0.04385,
    "entryNetPct": -0.1,
-   "curNetPct": -0.385,
-   "distStopPct": 2.408,
-   "distTargetPct": 6.63,
-   "hoursHeld": 4
+   "curNetPct": 0.255,
+   "distStopPct": 3.031,
+   "distTargetPct": 5.949,
+   "hoursHeld": 8
   }
  ],
  "shadow": {
@@ -58,6 +58,6 @@
   "losses": 4,
   "sumR": -4.326,
   "sumUsd": -2.1576,
-  "open": 13
+  "open": 15
  }
 }
